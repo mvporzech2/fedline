@@ -23,6 +23,11 @@ const pl: Dict = {
     language: "Język",
     home: "Strona główna",
   },
+  notFound: {
+    title: "Tu nic nie ma",
+    body: "Ten adres nigdzie nie prowadzi. Sprawdź, czy w linku nie ma literówki, albo wróć na stronę główną.",
+    panel: "Twój panel",
+  },
   nav: { what: "Co to jest", panel: "Panel", how: "Jak to działa", faq: "FAQ" },
   slug: {
     checking: "Sprawdzam…",

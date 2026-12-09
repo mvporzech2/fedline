@@ -76,6 +76,7 @@ export default function AdminApp({
   pages,
   codes,
   log,
+  error,
   openId,
 }: {
   admin: PublicUser;
@@ -87,6 +88,7 @@ export default function AdminApp({
   pages: { total: number; rows: AdminPageRow[] } | null;
   codes: AdminCode[] | null;
   log: AdminLogRow[] | null;
+  error: string | null;
   openId: number | null;
 }) {
   const router = useRouter();
@@ -159,6 +161,19 @@ export default function AdminApp({
           <div className="p-top-right">{pending && <span className="save-badge s-saving"><i />Ładowanie…</span>}</div>
         </header>
         <div className="p-content">
+          {error && (
+            <div className="p-suspended" role="alert">
+              <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v7h-2V7Zm0 9h2v2h-2v-2Z" /></svg>
+              <div>
+                <strong>Nie udało się wczytać danych</strong>
+                <p>Baza danych nie odpowiedziała. Odśwież stronę za chwilę.</p>
+                <p className="p-suspended-reason mono">{error}</p>
+                <button type="button" className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => start(() => router.refresh())}>
+                  Spróbuj ponownie
+                </button>
+              </div>
+            </div>
+          )}
           {tab === "overview" && stats && <Overview stats={stats} onOpen={(slug) => go({ tab: "pages", q: slug, p: null })} />}
           {tab === "pages" && pages && <Pages data={pages} q={q} filter={filter} page={page} go={go} run={run} openId={openId} />}
           {tab === "codes" && codes && <Codes codes={codes} run={run} />}

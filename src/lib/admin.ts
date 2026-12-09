@@ -1,6 +1,6 @@
 import "server-only";
 import { and, count, desc, eq, gte, ilike, isNotNull, or, sql, type SQL } from "drizzle-orm";
-import { adminLog, codeRedemptions, db, ensureSchema, premiumCodes, profiles, users, views, type User } from "@/db";
+import { adminLog, db, ensureSchema, premiumCodes, profiles, users, type User } from "@/db";
 import { getCurrentUser } from "./data";
 import { isAdminId } from "./admins";
 import { discordAvatarUrl } from "./discord";
@@ -23,23 +23,23 @@ const day = (offset = 0) => new Date(Date.now() - offset * 86400000).toISOString
 export async function adminStats() {
   await ensureSchema();
   const d = db();
-  const n = async (q: Promise<{ n: number }[]>) => (await q)[0]?.n ?? 0;
-  const [usersN, pagesN, premiumN, paidN, codeN, suspendedN, viewsToday, views7, codesActive] = await Promise.all([
-    n(d.select({ n: count() }).from(users)),
-    n(d.select({ n: count() }).from(profiles)),
-    n(d.select({ n: count() }).from(users).where(isNotNull(users.premiumSince))),
-    n(d.select({ n: count() }).from(users).where(ilike(users.premiumPaymentId, "cs_%"))),
-    n(d.select({ n: count() }).from(codeRedemptions)),
-    n(d.select({ n: count() }).from(profiles).where(isNotNull(profiles.suspendedAt))),
-    n(d.select({ n: count() }).from(views).where(eq(views.day, day()))),
-    n(d.select({ n: count() }).from(views).where(gte(views.day, day(6)))),
-    n(
-      d
-        .select({ n: count() })
-        .from(premiumCodes)
-        .where(and(eq(premiumCodes.disabled, false), sql`${premiumCodes.uses} < ${premiumCodes.maxUses}`, sql`(${premiumCodes.expiresAt} is null or ${premiumCodes.expiresAt} > now())`)),
-    ),
-  ]);
+  // One round trip for all counters (many parallel queries can stall behind a connection pooler).
+  const rows = await d.execute<{
+    users_n: number; pages_n: number; premium_n: number; paid_n: number; code_n: number;
+    suspended_n: number; views_today: number; views_7: number; codes_active: number;
+  }>(sql`
+    select
+      (select count(*)::int from users) as users_n,
+      (select count(*)::int from profiles) as pages_n,
+      (select count(*)::int from users where premium_since is not null) as premium_n,
+      (select count(*)::int from users where premium_payment_id like 'cs\_%') as paid_n,
+      (select count(*)::int from code_redemptions) as code_n,
+      (select count(*)::int from profiles where suspended_at is not null) as suspended_n,
+      (select count(*)::int from views where day = ${day()}::date) as views_today,
+      (select count(*)::int from views where day >= ${day(6)}::date) as views_7,
+      (select count(*)::int from premium_codes
+        where not disabled and uses < max_uses and (expires_at is null or expires_at > now())) as codes_active`);
+  const c = rows[0];
   const since = new Date(Date.now() - 13 * 86400000);
   const perDay = await d
     .select({ day: sql<string>`to_char(${profiles.createdAt} at time zone 'Europe/Warsaw', 'YYYY-MM-DD')`, n: count() })
@@ -51,18 +51,19 @@ export async function adminStats() {
     const k = day(13 - i);
     return { day: k, n: map.get(k) ?? 0 };
   });
-  const [recent, top] = await Promise.all([pageRows({ limit: 6, order: "new" }), pageRows({ limit: 6, order: "views" })]);
+  const recent = await pageRows({ limit: 6, order: "new" });
+  const top = await pageRows({ limit: 6, order: "views" });
   return {
-    usersN,
-    pagesN,
-    premiumN,
-    paidN,
-    codeN,
-    revenue: Math.round(paidN * 1999) / 100,
-    suspendedN,
-    viewsToday,
-    views7,
-    codesActive,
+    usersN: c.users_n,
+    pagesN: c.pages_n,
+    premiumN: c.premium_n,
+    paidN: c.paid_n,
+    codeN: c.code_n,
+    revenue: Math.round(c.paid_n * 1999) / 100,
+    suspendedN: c.suspended_n,
+    viewsToday: c.views_today,
+    views7: c.views_7,
+    codesActive: c.codes_active,
     signups,
     recent,
     top,
@@ -175,3 +176,8 @@ export async function adminLogEntries() {
 }
 export type AdminLogRow = Awaited<ReturnType<typeof adminLogEntries>>[number];
 export type AdminStats = Awaited<ReturnType<typeof adminStats>>;
+
+/** Rejects if the promise takes longer than `ms`, so a stuck query shows an error instead of loading forever. */
+export function withTimeout<T>(p: Promise<T>, ms = 15000): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error(`Timeout after ${ms / 1000}s`)), ms))]);
+}

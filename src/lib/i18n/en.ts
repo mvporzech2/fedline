@@ -21,6 +21,11 @@ const en = {
     language: "Language",
     home: "Home",
   },
+  notFound: {
+    title: "Nothing lives here",
+    body: "This address doesn't lead anywhere. Check the link for typos or head back home.",
+    panel: "Your panel",
+  },
   nav: { what: "What is it", panel: "Panel", how: "How it works", faq: "FAQ" },
   slug: {
     checking: "Checking…",

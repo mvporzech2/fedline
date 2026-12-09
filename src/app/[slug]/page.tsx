@@ -4,6 +4,8 @@ import { getProfileBySlug, buildBioData } from "@/lib/data";
 import { normalizeSlug, validateSlugFormat } from "@/lib/slug";
 import { getDict } from "@/lib/i18n/server";
 import BioView from "@/components/bio/BioView";
+import NotFoundView from "@/components/ui/NotFoundView";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -38,30 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BioPage({ params }: Props) {
   const { slug, row } = await load((await params).slug);
   if (!row) {
-    const { t } = await getDict();
-    const free = validateSlugFormat(slug).ok;
-    return (
-      <main className="free-slug grain">
-        <div>
-          <h1>{t.bio.notFoundTitle}</h1>
-          {free && (
-            <>
-              <p>
-                <code>fedline.pl/{slug}</code> — {t.bio.notFoundBody}
-              </p>
-              <Link className="btn" href={`/panel?claim=${encodeURIComponent(slug)}`}>
-                {t.bio.notFoundCta}
-              </Link>
-            </>
-          )}
-          {!free && (
-            <Link className="btn" href="/">
-              {t.common.home}
-            </Link>
-          )}
-        </div>
-      </main>
-    );
+    if (!validateSlugFormat(slug).ok) notFound();
+    return <NotFoundView free={slug} />;
   }
   if (row.profile.suspendedAt) {
     const { t } = await getDict();

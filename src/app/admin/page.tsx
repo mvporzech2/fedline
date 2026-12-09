@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { adminCodes, adminLogEntries, adminPages, adminStats, requireAdmin } from "@/lib/admin";
+import { adminCodes, adminLogEntries, adminPages, adminStats, requireAdmin, withTimeout } from "@/lib/admin";
 import { toPublicUser } from "@/lib/data";
 import AdminApp, { type AdminTab } from "@/components/admin/AdminApp";
 
@@ -18,12 +18,16 @@ export default async function AdminPage({ searchParams }: Props) {
   const filter = ["all", "premium", "suspended"].includes(sp.filter ?? "") ? sp.filter! : "all";
   const page = Math.max(0, Number(sp.p) || 0);
 
-  const [stats, pages, codes, log] = await Promise.all([
-    tab === "overview" ? adminStats() : null,
-    tab === "pages" ? adminPages(q, filter, page) : null,
-    tab === "codes" ? adminCodes() : null,
-    tab === "log" ? adminLogEntries() : null,
-  ]);
+  let stats = null, pages = null, codes = null, log = null, error: string | null = null;
+  try {
+    if (tab === "overview") stats = await withTimeout(adminStats());
+    if (tab === "pages") pages = await withTimeout(adminPages(q, filter, page));
+    if (tab === "codes") codes = await withTimeout(adminCodes());
+    if (tab === "log") log = await withTimeout(adminLogEntries());
+  } catch (e) {
+    console.error("[admin] load failed", e);
+    error = e instanceof Error ? e.message : String(e);
+  }
 
-  return <AdminApp admin={toPublicUser(admin)} tab={tab} q={q} filter={filter} page={page} stats={stats} pages={pages} codes={codes} log={log} openId={Number(sp.open) || null} />;
+  return <AdminApp admin={toPublicUser(admin)} tab={tab} q={q} filter={filter} page={page} stats={stats} pages={pages} codes={codes} log={log} error={error} openId={Number(sp.open) || null} />;
 }

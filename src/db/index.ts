@@ -107,13 +107,32 @@ const SCHEMA = [
 
 /**
  * Creates/updates the tables in the database the app is actually connected to.
- * Runs once per server instance; cheap no-op when everything exists.
+ * First checks (read-only, no locks) whether anything is missing; DDL only runs when needed,
+ * so normal cold starts never lock tables. Runs once per server instance.
  */
 export function ensureSchema(): Promise<void> {
   if (!g.__fedlineSchema) {
     g.__fedlineSchema = (async () => {
       const sql = client();
-      for (const stmt of SCHEMA) await sql.unsafe(stmt);
+      const [state] = await sql<{ tabs: number; cols: number; idx: number }[]>`
+        select
+          (select count(*)::int from information_schema.tables
+            where table_schema = current_schema()
+              and table_name in ('users','profiles','views','premium_codes','code_redemptions','admin_log')) as tabs,
+          (select count(*)::int from information_schema.columns
+            where table_schema = current_schema()
+              and (table_name, column_name) in (('users','banner'),('users','premium_since'),('users','premium_payment_id'),
+                                                ('profiles','suspended_at'),('profiles','suspended_reason'))) as cols,
+          (select count(*)::int from pg_indexes
+            where schemaname = current_schema()
+              and indexname in ('profiles_slug_idx','profiles_user_idx','views_unique_visit','views_profile_day','admin_log_created')) as idx`;
+      if (state && state.tabs === 6 && state.cols === 5 && state.idx === 5) return;
+      console.log("[db] creating/updating tables", state);
+      // never wait forever for a table lock
+      await sql.begin(async (tx) => {
+        await tx.unsafe("set local lock_timeout = '5s'");
+        for (const stmt of SCHEMA) await tx.unsafe(stmt);
+      });
     })().catch((e) => {
       g.__fedlineSchema = undefined; // retry next time
       throw e;

@@ -130,15 +130,17 @@ export async function getAnalytics(profileId: number, total: number): Promise<An
   const sinceStr = dayStr(since);
   const where = and(eq(views.profileId, profileId), gte(views.day, sinceStr));
   const d = db();
-  const [perDay, countries, referrers, devices] = await Promise.all([
-    d.select({ day: views.day, count: sql<number>`count(*)::int` }).from(views).where(where).groupBy(views.day),
-    d.select({ key: sql<string>`coalesce(${views.country}, '??')`, count: sql<number>`count(*)::int` })
-      .from(views).where(where).groupBy(sql`1`).orderBy(desc(sql`2`)).limit(6),
-    d.select({ key: sql<string>`coalesce(${views.referrer}, '')`, count: sql<number>`count(*)::int` })
-      .from(views).where(where).groupBy(sql`1`).orderBy(desc(sql`2`)).limit(6),
-    d.select({ key: sql<string>`coalesce(${views.device}, 'desktop')`, count: sql<number>`count(*)::int` })
-      .from(views).where(where).groupBy(sql`1`).orderBy(desc(sql`2`)),
-  ]);
+  // sequential on purpose: parallel queries can stall behind a connection pooler
+  const perDay = await d.select({ day: views.day, count: sql<number>`count(*)::int` }).from(views).where(where).groupBy(views.day);
+  const countries = await d
+    .select({ key: sql<string>`coalesce(${views.country}, '??')`, count: sql<number>`count(*)::int` })
+    .from(views).where(where).groupBy(sql`1`).orderBy(desc(sql`2`)).limit(6);
+  const referrers = await d
+    .select({ key: sql<string>`coalesce(${views.referrer}, '')`, count: sql<number>`count(*)::int` })
+    .from(views).where(where).groupBy(sql`1`).orderBy(desc(sql`2`)).limit(6);
+  const devices = await d
+    .select({ key: sql<string>`coalesce(${views.device}, 'desktop')`, count: sql<number>`count(*)::int` })
+    .from(views).where(where).groupBy(sql`1`).orderBy(desc(sql`2`));
   const map = new Map(perDay.map((r) => [String(r.day), r.count]));
   const series: Analytics["series"] = [];
   for (let i = 29; i >= 0; i--) {
