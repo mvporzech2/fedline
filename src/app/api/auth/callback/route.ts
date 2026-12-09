@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   if (discordError) return fail(`discord_${discordError}`, url.searchParams.get("error_description"));
   if (!process.env.DISCORD_CLIENT_ID || !process.env.DISCORD_CLIENT_SECRET) return fail("config_discord");
   if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 16) return fail("config_auth_secret");
-  if (!process.env.DATABASE_URL) return fail("config_database_url");
+  if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) return fail("config_database_url");
   if (!code || !state) return fail("missing_code");
   if (!expected || state !== expected) {
     return fail("state", { host: url.host, hasCookie: !!expected, hint: "Start the login on the same domain as APP_URL" });
@@ -64,8 +64,13 @@ export async function GET(req: Request) {
         set: { username: me.username, globalName: me.global_name, avatar: me.avatar, lastLoginAt: new Date() },
       });
   } catch (e) {
-    const msg = String((e as { cause?: { message?: string } })?.cause?.message ?? (e as Error)?.message ?? "");
-    return fail(/relation .* does not exist/i.test(msg) ? "db_no_tables" : "db", e);
+    const c = ((e as { cause?: unknown })?.cause ?? e) as { code?: string; message?: string };
+    const msg = String(c?.message ?? "");
+    let reason = "db";
+    if (c?.code === "42P01" || /relation .* does not exist/i.test(msg)) reason = "db_no_tables";
+    else if (c?.code === "28P01") reason = "db_bad_password";
+    else if (typeof c?.code === "string" && /^[A-Z0-9_]{3,20}$/.test(c.code)) reason = `db_${c.code}`;
+    return fail(reason, e);
   }
 
   const res = NextResponse.redirect(`${base}${next}`);
