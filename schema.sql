@@ -1,0 +1,36 @@
+-- Run this once in your Postgres console (Neon / Vercel Postgres) if you don't use `npm run db:push`.
+CREATE TABLE IF NOT EXISTS users (
+  id text PRIMARY KEY,
+  username text NOT NULL,
+  global_name text,
+  avatar text,
+  locale text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_login_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS profiles (
+  id serial PRIMARY KEY,
+  user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  slug text NOT NULL,
+  settings jsonb NOT NULL DEFAULT '{}'::jsonb,
+  granted_badges text[] NOT NULL DEFAULT '{}',
+  view_count integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS profiles_slug_idx ON profiles (slug);
+CREATE UNIQUE INDEX IF NOT EXISTS profiles_user_idx ON profiles (user_id);
+
+CREATE TABLE IF NOT EXISTS views (
+  id serial PRIMARY KEY,
+  profile_id integer NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  day date NOT NULL,
+  visitor_hash text NOT NULL,
+  country text,
+  referrer text,
+  device text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS views_unique_visit ON views (profile_id, day, visitor_hash);
+CREATE INDEX IF NOT EXISTS views_profile_day ON views (profile_id, day);

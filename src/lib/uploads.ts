@@ -1,0 +1,26 @@
+export type UploadKind = "background" | "audio" | "avatar" | "cursor";
+
+const MB = 1024 * 1024;
+
+export const UPLOAD_RULES: Record<UploadKind, { types: string[]; maxBytes: number; accept: string }> = {
+  background: {
+    types: ["image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/webm"],
+    maxBytes: 25 * MB,
+    accept: "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm",
+  },
+  audio: {
+    types: ["audio/mpeg", "audio/mp3", "audio/ogg", "audio/wav", "audio/x-wav", "audio/wave", "audio/mp4", "audio/x-m4a", "audio/aac"],
+    maxBytes: 10 * MB,
+    accept: "audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a",
+  },
+  avatar: {
+    types: ["image/jpeg", "image/png", "image/gif", "image/webp"],
+    maxBytes: 5 * MB,
+    accept: "image/jpeg,image/png,image/gif,image/webp",
+  },
+  cursor: {
+    types: ["image/png", "image/gif", "image/x-icon", "image/vnd.microsoft.icon", "image/webp"],
+    maxBytes: 1 * MB,
+    accept: "image/png,image/gif,image/webp,.cur,.ico",
+  },
+};
