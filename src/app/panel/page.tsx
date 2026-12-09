@@ -9,13 +9,13 @@ import { BADGES } from "@/lib/badges";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel" };
 
-type Props = { searchParams: Promise<{ error?: string; claim?: string }> };
+type Props = { searchParams: Promise<{ error?: string; claim?: string; reason?: string }> };
 
 export default async function PanelPage({ searchParams }: Props) {
   const sp = await searchParams;
   const claim = sp.claim ? normalizeSlug(sp.claim).slice(0, 10) : "";
   const user = await getCurrentUser();
-  if (!user) return <PanelLogin error={sp.error === "login"} claim={claim} />;
+  if (!user) return <PanelLogin error={sp.error === "login"} reason={sp.reason?.slice(0, 40)} claim={claim} />;
 
   const pu = toPublicUser(user);
   const profile = await getProfileByUserId(user.id);

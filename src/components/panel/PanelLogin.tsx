@@ -32,7 +32,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function PanelLogin({ error, claim }: { error: boolean; claim: string }) {
+export default function PanelLogin({ error, reason, claim }: { error: boolean; reason?: string; claim: string }) {
   const { t } = useI18n();
   const next = claim ? `/panel?claim=${encodeURIComponent(claim)}` : "/panel";
   return (
@@ -44,7 +44,12 @@ export default function PanelLogin({ error, claim }: { error: boolean; claim: st
           fedline.pl/<b>{claim}</b>
         </p>
       )}
-      {error && <p className="auth-error" role="alert">{t.panel.loginError}</p>}
+      {error && (
+        <p className="auth-error" role="alert">
+          {t.panel.loginError}
+          {reason && <code className="auth-reason">{reason}</code>}
+        </p>
+      )}
       <a className="btn btn-discord auth-btn" href={`/api/auth/login?next=${encodeURIComponent(next)}`}>
         <svg viewBox="0 0 24 24" aria-hidden><path d={DISCORD_ICON} /></svg>
         {t.panel.loginButton}

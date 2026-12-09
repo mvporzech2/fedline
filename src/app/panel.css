@@ -1573,3 +1573,10 @@
     align-items: flex-start;
   }
 }
+.auth-reason {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--ash);
+}

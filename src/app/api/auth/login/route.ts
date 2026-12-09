@@ -14,7 +14,6 @@ export async function GET(req: Request) {
     redirect_uri: `${appUrl(req)}/api/auth/callback`,
     scope: "identify",
     state,
-    prompt: "none",
   });
   const res = NextResponse.redirect(`https://discord.com/oauth2/authorize?${params}`);
   const opts = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge: 600 };
