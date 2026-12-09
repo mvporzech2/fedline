@@ -106,6 +106,7 @@ const pl: Dict = {
       badges: "Odznaki",
       settings: "Ustawienia",
       premium: "Premium",
+      admin: "Panel admina",
     },
     overview: {
       hello: "Cześć, {name}",
@@ -183,6 +184,11 @@ const pl: Dict = {
       deleteConfirm: "Wpisz {slug}, aby potwierdzić",
       deleteFinal: "Usuń na zawsze",
     },
+    suspended: {
+      title: "Twoja strona jest zawieszona",
+      body: "Odwiedzający jej nie widzą, dopóki ekipa FedLine nie zdejmie zawieszenia.",
+      reason: "Powód",
+    },
     premium: {
       title: "FedLine Premium",
       price: "19,99 zł",
@@ -207,6 +213,28 @@ const pl: Dict = {
       chip: "Premium",
       tryNote: "Wypróbuj w podglądzie. Na Twojej stronie pojawi się po zakupie Premium.",
       unlock: "Odblokuj za 19,99 zł",
+      redeem: {
+        title: "Masz kod?",
+        body: "Wpisz kod Premium z giveawayu albo od ekipy FedLine.",
+        placeholder: "FL-XXXX-XXXX-XXXX",
+        button: "Zrealizuj kod",
+        busy: "Sprawdzam…",
+        ok: "Kod zrealizowany. Premium jest aktywne!",
+        invalid: "Taki kod nie istnieje albo został wyłączony.",
+        used: "Ten kod został już wykorzystany.",
+        expired: "Ten kod wygasł.",
+        already: "Już wykorzystałeś ten kod.",
+        premium: "Masz już Premium, więc kod zostaje niewykorzystany.",
+        auth: "Zaloguj się ponownie i spróbuj jeszcze raz.",
+      },
+      demo: {
+        title: "Zobacz na żywo",
+        sub: "To prawdziwe efekty, działające na Twoim avatarze.",
+        hover: "Rusz tu myszką i kliknij",
+      },
+      source: { purchase: "Zakup", code: "Zrealizowany kod", admin: "Od ekipy FedLine" },
+      sourceLabel: "Skąd masz Premium",
+      included: "W zestawie",
     },
     customize: {
       preview: "Podgląd na żywo",
@@ -371,6 +399,8 @@ const pl: Dict = {
       now: "To już!",
       units: { d: "d", h: "g", m: "m", s: "s" },
     },
+    suspendedTitle: "Ta strona jest zawieszona",
+    suspendedBody: "Ekipa FedLine zawiesiła tę stronę. W tej chwili nie jest dostępna.",
     madeWith: "zrobione w FedLine",
   },
 };

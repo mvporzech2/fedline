@@ -106,6 +106,7 @@ const uk: Dict = {
       badges: "Значки",
       settings: "Налаштування",
       premium: "Premium",
+      admin: "Панель адміна",
     },
     overview: {
       hello: "Привіт, {name}",
@@ -183,6 +184,11 @@ const uk: Dict = {
       deleteConfirm: "Введи {slug}, щоб підтвердити",
       deleteFinal: "Видалити назавжди",
     },
+    suspended: {
+      title: "Твою сторінку призупинено",
+      body: "Відвідувачі її не бачать, доки команда FedLine не зніме призупинення.",
+      reason: "Причина",
+    },
     premium: {
       title: "FedLine Premium",
       price: "19,99 zł",
@@ -207,6 +213,28 @@ const uk: Dict = {
       chip: "Premium",
       tryNote: "Спробуй у попередньому перегляді. На твоїй сторінці з’явиться після покупки Premium.",
       unlock: "Відкрити за 19,99 zł",
+      redeem: {
+        title: "Маєш код?",
+        body: "Введи код Premium з розіграшу або від команди FedLine.",
+        placeholder: "FL-XXXX-XXXX-XXXX",
+        button: "Активувати код",
+        busy: "Перевіряю…",
+        ok: "Код активовано. Premium увімкнено!",
+        invalid: "Такого коду не існує або його вимкнено.",
+        used: "Цей код уже використано.",
+        expired: "Термін дії коду минув.",
+        already: "Ти вже використав цей код.",
+        premium: "У тебе вже є Premium, тож код залишається невикористаним.",
+        auth: "Увійди знову й спробуй ще раз.",
+      },
+      demo: {
+        title: "Подивись наживо",
+        sub: "Це справжні ефекти на твоєму аватарі.",
+        hover: "Порухай тут мишкою і клацни",
+      },
+      source: { purchase: "Покупка", code: "Активований код", admin: "Від команди FedLine" },
+      sourceLabel: "Як ти отримав Premium",
+      included: "У комплекті",
     },
     customize: {
       preview: "Живий перегляд",
@@ -371,6 +399,8 @@ const uk: Dict = {
       now: "Час настав!",
       units: { d: "д", h: "г", m: "х", s: "с" },
     },
+    suspendedTitle: "Цю сторінку призупинено",
+    suspendedBody: "Команда FedLine призупинила цю сторінку. Зараз вона недоступна.",
     madeWith: "зроблено у FedLine",
   },
 };

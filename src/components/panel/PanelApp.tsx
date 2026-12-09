@@ -166,6 +166,12 @@ export default function PanelApp({
             </div>
           ))}
         </nav>
+        {user.isAdmin && (
+          <a href="/admin" className="p-admin-link">
+            <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm0 11.5c-2 0-3.8-1-4.8-2.6.1-1.6 3.2-2.4 4.8-2.4s4.7.8 4.8 2.4c-1 1.6-2.8 2.6-4.8 2.6Z" /></svg>
+            {t.panel.nav.admin}
+          </a>
+        )}
         <div className="p-side-bottom">
           <LangSwitcher />
           <div className="p-user">
@@ -213,6 +219,21 @@ export default function PanelApp({
           </div>
         </header>
 
+        {initialBio.suspended && (
+          <motion.div className="p-suspended" role="alert" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+            <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-6.3 5.1 11.2 11.2A8 8 0 0 1 5.7 7.1Zm12.6 9.8L7.1 5.7a8 8 0 0 1 11.2 11.2Z" /></svg>
+            <div>
+              <strong>{t.panel.suspended.title}</strong>
+              <p>{t.panel.suspended.body}</p>
+              {initialBio.suspended.reason && (
+                <p className="p-suspended-reason">
+                  {t.panel.suspended.reason}: {initialBio.suspended.reason}
+                </p>
+              )}
+            </div>
+          </motion.div>
+        )}
+
         {tab === "account" && (
           <div className="p-mobile-sub" role="tablist">
             {SUBS.map((s) => (
@@ -250,7 +271,9 @@ export default function PanelApp({
             )}
             {tab === "account" && sub === "settings" && <SettingsTab slug={slug} onSlug={setSlug} user={user} onLogout={logout} />}
             {tab === "customize" && <Customize bio={bio} update={update} premium={user.premium} onUpgrade={() => setTab("premium")} />}
-            {tab === "premium" && <PremiumTab user={user} avatar={settings.avatarUrl || user.avatar} onCustomize={() => setTab("customize")} />}
+            {tab === "premium" && (
+              <PremiumTab user={user} avatar={settings.avatarUrl || user.avatar} accent={settings.accent} name={settings.displayName || user.name} onCustomize={() => setTab("customize")} />
+            )}
             {tab === "links" && (
               <div className="links-empty">
                 <div className="links-ghost" aria-hidden>

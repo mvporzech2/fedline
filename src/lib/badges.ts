@@ -1,4 +1,5 @@
 import { discordCreatedAt } from "./discord";
+import { isAdminId } from "./admins";
 
 export type BadgeId =
   | "staff"
@@ -39,7 +40,7 @@ export function computeBadges(ctx: {
 }): BadgeId[] {
   const earned = new Set<BadgeId>();
   const staff = (process.env.STAFF_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (staff.includes(ctx.userId)) earned.add("staff");
+  if (staff.includes(ctx.userId) || isAdminId(ctx.userId)) earned.add("staff");
   for (const g of ctx.granted) if (g in BADGE_MAP) earned.add(g as BadgeId);
   if (ctx.profileId <= 100) earned.add("early");
   const created = discordCreatedAt(ctx.userId);

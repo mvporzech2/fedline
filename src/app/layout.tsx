@@ -11,6 +11,7 @@ import "./bio.css";
 import "./landing.css";
 import "./panel.css";
 import "./premium.css";
+import "./admin.css";
 import { getLocale } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
 

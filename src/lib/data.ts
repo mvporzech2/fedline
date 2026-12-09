@@ -1,10 +1,11 @@
 import "server-only";
 import { and, eq, gte, sql, desc } from "drizzle-orm";
-import { db, users, profiles, views, type Profile, type User } from "@/db";
+import { db, ensureSchema, users, profiles, views, type Profile, type User } from "@/db";
 import { getSessionUserId } from "./session";
 import { applyPremium, resolveSettings, type BioSettings } from "./settings";
 import { computeBadges, type BadgeId } from "./badges";
 import { discordAvatarUrl, discordBannerUrl } from "./discord";
+import { isAdminId } from "./admins";
 
 export type PublicUser = {
   id: string;
@@ -14,6 +15,8 @@ export type PublicUser = {
   banner: string | null;
   premium: boolean;
   premiumSince: string | null;
+  premiumSource: "purchase" | "code" | "admin" | null;
+  isAdmin: boolean;
 };
 
 export function toPublicUser(u: User): PublicUser {
@@ -25,6 +28,8 @@ export function toPublicUser(u: User): PublicUser {
     banner: discordBannerUrl(u.id, u.banner),
     premium: !!u.premiumSince,
     premiumSince: u.premiumSince ? u.premiumSince.toISOString() : null,
+    premiumSource: !u.premiumSince ? null : u.premiumPaymentId?.startsWith("cs_") ? "purchase" : u.premiumPaymentId?.startsWith("code:") ? "code" : "admin",
+    isAdmin: isAdminId(u.id),
   };
 }
 
@@ -32,6 +37,7 @@ export async function getCurrentUser(): Promise<User | null> {
   const id = await getSessionUserId();
   if (!id) return null;
   try {
+    await ensureSchema();
     const [u] = await db().select().from(users).where(eq(users.id, id)).limit(1);
     return u ?? null;
   } catch (e) {
@@ -41,11 +47,13 @@ export async function getCurrentUser(): Promise<User | null> {
 }
 
 export async function getProfileByUserId(userId: string): Promise<Profile | null> {
+  await ensureSchema();
   const [p] = await db().select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
   return p ?? null;
 }
 
 export async function getProfileBySlug(slug: string) {
+  await ensureSchema();
   const [row] = await db()
     .select({ profile: profiles, user: users })
     .from(profiles)
@@ -58,6 +66,7 @@ export async function getProfileBySlug(slug: string) {
 export type BioData = {
   slug: string;
   premium: boolean;
+  suspended: { at: string; reason: string | null } | null;
   settings: BioSettings;
   user: PublicUser;
   badges: BadgeId[];
@@ -76,6 +85,7 @@ export function buildBioData(profile: Profile, user: User, opts: { raw?: boolean
   return {
     slug: profile.slug,
     premium,
+    suspended: profile.suspendedAt ? { at: profile.suspendedAt.toISOString(), reason: profile.suspendedReason } : null,
     settings,
     user: toPublicUser(user),
     badges: computeBadges({
@@ -92,6 +102,7 @@ export function buildBioData(profile: Profile, user: User, opts: { raw?: boolean
 
 /** Grant Premium (idempotent). Returns true when the account now has Premium. */
 export async function grantPremium(userId: string, paymentId: string) {
+  await ensureSchema();
   const [u] = await db()
     .update(users)
     .set({ premiumSince: sql`coalesce(${users.premiumSince}, now())`, premiumPaymentId: sql`coalesce(${users.premiumPaymentId}, ${paymentId})` })

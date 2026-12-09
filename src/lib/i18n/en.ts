@@ -104,6 +104,7 @@ const en = {
       badges: "Badges",
       settings: "Settings",
       premium: "Premium",
+      admin: "Admin panel",
     },
     overview: {
       hello: "Hi, {name}",
@@ -181,6 +182,11 @@ const en = {
       deleteConfirm: "Type {slug} to confirm",
       deleteFinal: "Delete forever",
     },
+    suspended: {
+      title: "Your page is suspended",
+      body: "Visitors can't see it until the FedLine team lifts the suspension.",
+      reason: "Reason",
+    },
     premium: {
       title: "FedLine Premium",
       price: "19,99 zł",
@@ -205,6 +211,28 @@ const en = {
       chip: "Premium",
       tryNote: "Try it in the preview. It shows on your public page after you buy Premium.",
       unlock: "Unlock for 19,99 zł",
+      redeem: {
+        title: "Have a code?",
+        body: "Enter a Premium code from a giveaway or from the FedLine team.",
+        placeholder: "FL-XXXX-XXXX-XXXX",
+        button: "Redeem code",
+        busy: "Checking…",
+        ok: "Code redeemed. Premium is active!",
+        invalid: "This code doesn't exist or was disabled.",
+        used: "This code has already been used up.",
+        expired: "This code has expired.",
+        already: "You've already used this code.",
+        premium: "You already have Premium, so the code stays unused.",
+        auth: "Log in again and retry.",
+      },
+      demo: {
+        title: "See it live",
+        sub: "These are the real effects, running on your avatar.",
+        hover: "Move your mouse here and click",
+      },
+      source: { purchase: "Bought", code: "Redeemed code", admin: "Given by the FedLine team" },
+      sourceLabel: "How you got it",
+      included: "Included",
     },
     customize: {
       preview: "Live preview",
@@ -369,6 +397,8 @@ const en = {
       now: "It's time!",
       units: { d: "d", h: "h", m: "m", s: "s" },
     },
+    suspendedTitle: "This page is suspended",
+    suspendedBody: "The FedLine team has suspended this page. It isn't available right now.",
     madeWith: "made with FedLine",
   },
 };

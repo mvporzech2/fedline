@@ -22,7 +22,7 @@ async function load(raw: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, row } = await load((await params).slug);
-  if (!row) return { title: `fedline.pl/${slug}` };
+  if (!row || row.profile.suspendedAt) return { title: `fedline.pl/${slug}`, robots: { index: false } };
   const data = buildBioData(row.profile, row.user);
   const name = data.settings.displayName || data.user.name;
   const image = data.settings.avatarUrl || data.user.avatar;
@@ -59,6 +59,23 @@ export default async function BioPage({ params }: Props) {
               {t.common.home}
             </Link>
           )}
+        </div>
+      </main>
+    );
+  }
+  if (row.profile.suspendedAt) {
+    const { t } = await getDict();
+    return (
+      <main className="free-slug grain">
+        <div>
+          <span className="suspended-ico" aria-hidden>
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-6.3 5.1 11.2 11.2A8 8 0 0 1 5.7 7.1Zm12.6 9.8L7.1 5.7a8 8 0 0 1 11.2 11.2Z" /></svg>
+          </span>
+          <h1>{t.bio.suspendedTitle}</h1>
+          <p>{t.bio.suspendedBody}</p>
+          <Link className="btn btn-ghost" href="/">
+            {t.common.home}
+          </Link>
         </div>
       </main>
     );

@@ -41,7 +41,7 @@ const FONT_MAP: Record<Exclude<NameFont, "inherit">, string> = {
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-const ENTRY: Record<EntryAnimation, { hidden: TargetAndTransition; shown: TargetAndTransition }> = {
+export const ENTRY: Record<EntryAnimation, { hidden: TargetAndTransition; shown: TargetAndTransition }> = {
   fade: {
     hidden: { opacity: 0, y: 24, scale: 0.97, filter: "blur(8px)" },
     shown: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: { duration: 0.9, ease } },

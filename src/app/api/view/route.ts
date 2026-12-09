@@ -17,8 +17,8 @@ export async function POST(req: Request) {
 
   await ensureSchema();
   const d = db();
-  const [p] = await d.select({ id: profiles.id }).from(profiles).where(eq(profiles.slug, body.slug)).limit(1);
-  if (!p) return NextResponse.json({ ok: false }, { status: 404 });
+  const [p] = await d.select({ id: profiles.id, suspendedAt: profiles.suspendedAt }).from(profiles).where(eq(profiles.slug, body.slug)).limit(1);
+  if (!p || p.suspendedAt) return NextResponse.json({ ok: false }, { status: 404 });
 
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "0";
   const day = new Date().toISOString().slice(0, 10);
