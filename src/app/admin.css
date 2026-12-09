@@ -1241,3 +1241,9 @@
   height: 76%;
   object-fit: contain;
 }
+.page-loader {
+  animation: fb-fade 0.25s 0.12s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loader, .pl-mark, .pl-line b { animation: none; }
+}
