@@ -5,7 +5,7 @@ export const RESERVED_SLUGS = new Set([
   "panel", "api", "login", "logout", "auth", "admin", "dashboard", "settings", "account", "help",
   "support", "about", "terms", "privacy", "tos", "faq", "docs", "blog", "news", "status", "static",
   "assets", "public", "_next", "fedline", "discord", "favicon.ico", "robots.txt", "sitemap.xml",
-  "home", "index", "www", "mail", "root", "staff", "null", "undefined",
+  "home", "index", "www", "regulamin", "changelog", "pomoc", "kontakt", "domeny", "mail", "root", "staff", "null", "undefined",
 ]);
 
 export type SlugCheck = { ok: true } | { ok: false; reason: "invalid" | "reserved" | "taken" | "empty" };

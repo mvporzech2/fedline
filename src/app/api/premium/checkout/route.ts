@@ -15,6 +15,8 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ ok: false, reason: "auth" }, { status: 401 });
   if (user.premiumSince) return NextResponse.json({ ok: false, reason: "already" }, { status: 409 });
+  const body = (await req.json().catch(() => ({}))) as { consent?: boolean };
+  if (body.consent !== true) return NextResponse.json({ ok: false, reason: "consent" }, { status: 400 });
   if (!process.env.STRIPE_SECRET_KEY) return NextResponse.json({ ok: false, reason: "config" }, { status: 500 });
 
   const base = appUrl(req);
@@ -29,12 +31,12 @@ export async function POST(req: Request) {
           price_data: {
             currency: PREMIUM_CURRENCY,
             unit_amount: PREMIUM_AMOUNT,
-            product_data: { name: copy.name, description: copy.desc },
+            product_data: { name: copy.name, description: copy.desc, images: [`${base}/logo-512.png`] },
           },
         },
       ],
       client_reference_id: user.id,
-      metadata: { userId: user.id, product: "premium" },
+      metadata: { userId: user.id, product: "premium", consent: new Date().toISOString() },
       payment_intent_data: { metadata: { userId: user.id, product: "premium" } },
       success_url: `${base}/panel?premium=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/panel?premium=cancel`,

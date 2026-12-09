@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n/client";
 
 export type HeaderUser = { name: string; avatar: string } | null;
 
-export default function Header({ user }: { user: HeaderUser }) {
+export default function Header({ user, home = true }: { user: HeaderUser; home?: boolean }) {
   const { t } = useI18n();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -49,10 +49,10 @@ export default function Header({ user }: { user: HeaderUser }) {
     >
       <Logo />
       <nav className="site-nav" aria-label="Main">
-        <a href="#what">{t.nav.what}</a>
-        <a href="#panel">{t.nav.panel}</a>
-        <a href="#how">{t.nav.how}</a>
-        <a href="#faq">{t.nav.faq}</a>
+        <a href={`${home ? "" : "/"}#what`}>{t.nav.what}</a>
+        <a href={`${home ? "" : "/"}#panel`}>{t.nav.panel}</a>
+        <a href={`${home ? "" : "/"}#how`}>{t.nav.how}</a>
+        <a href={`${home ? "" : "/"}#faq`}>{t.nav.faq}</a>
       </nav>
       <div className="site-actions">
         <LangSwitcher />

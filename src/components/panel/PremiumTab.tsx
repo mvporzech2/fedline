@@ -27,6 +27,7 @@ export default function PremiumTab({ user, avatar, accent, name, onCustomize }: 
   const p = t.panel.premium;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
+  const [agree, setAgree] = useState(false);
   const vars = {
     "--accent": accent,
     "--accent-rgb": hexToRgb(accent),
@@ -39,7 +40,7 @@ export default function PremiumTab({ user, avatar, accent, name, onCustomize }: 
     setBusy(true);
     setErr(false);
     try {
-      const r = await fetch("/api/premium/checkout", { method: "POST" });
+      const r = await fetch("/api/premium/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consent: agree }) });
       const j = await r.json();
       if (j.url) {
         window.location.href = j.url;
@@ -80,7 +81,17 @@ export default function PremiumTab({ user, avatar, accent, name, onCustomize }: 
                 <strong>{p.price}</strong>
                 <span>{p.once}</span>
               </div>
-              <button type="button" className="btn prem-btn prem-buy" onClick={buy} disabled={busy}>
+              <label className="prem-consent">
+                <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+                <span>
+                  {p.consent}{" "}
+                  <a href="/regulamin" target="_blank" rel="noopener">
+                    {p.consentLink}
+                  </a>
+                  .
+                </span>
+              </label>
+              <button type="button" className="btn prem-btn prem-buy" onClick={buy} disabled={busy || !agree}>
                 <svg viewBox="0 0 24 24" aria-hidden><path d={CROWN} /></svg>
                 {busy ? p.buying : p.buy}
               </button>

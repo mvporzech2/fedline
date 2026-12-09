@@ -331,6 +331,8 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
 
       {mode === "page" && (
         <a className="bio-made" href="/" target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-256.png" alt="" width={16} height={16} />
           {t.bio.madeWith}
         </a>
       )}

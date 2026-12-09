@@ -2,9 +2,8 @@
 export default function PageLoader() {
   return (
     <div className="page-loader" role="status" aria-live="polite">
-      <span className="pl-word" aria-hidden>
-        Fed<b>Line</b>
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo-256.png" alt="" width={84} height={84} className="pl-mark" />
       <i className="pl-line" aria-hidden>
         <b />
       </i>

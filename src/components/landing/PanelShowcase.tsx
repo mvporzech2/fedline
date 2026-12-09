@@ -60,7 +60,11 @@ export default function PanelShowcase() {
           </div>
           <div className="window-inner">
             <aside className="window-side" aria-hidden>
-              <span className="ws-logo">FedLine</span>
+              <span className="ws-logo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo-256.png" alt="" width={20} height={20} />
+                FedLine
+              </span>
               {TABS.map((k) => (
                 <span key={k} className={`ws-item ${tab === k ? "on" : ""}`}>
                   {tab === k && <motion.i layoutId="ws-pill" className="ws-pill" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}

@@ -182,23 +182,53 @@ function QrCard({ slug, accent }: { slug: string; accent: string }) {
   const [origin, setOrigin] = useState("https://fedline.pl");
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/${slug}`;
+  // level H survives the logo covering the middle of the code
   useEffect(() => {
-    QRCode.toString(url, { type: "svg", margin: 1, color: { dark: "#000000", light: "#ffffff" }, errorCorrectionLevel: "M" }).then(setSvg).catch(() => {});
+    QRCode.toString(url, { type: "svg", margin: 1, color: { dark: "#000000", light: "#ffffff" }, errorCorrectionLevel: "H" }).then(setSvg).catch(() => {});
   }, [url]);
+
   const download = async () => {
-    const data = await QRCode.toDataURL(url, { width: 1024, margin: 2, color: { dark: "#000000", light: "#ffffff" } });
+    const size = 1024;
+    const qr = await QRCode.toDataURL(url, { width: size, margin: 2, color: { dark: "#000000", light: "#ffffff" }, errorCorrectionLevel: "H" });
+    const load = (src: string) =>
+      new Promise<HTMLImageElement>((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = rej;
+        i.src = src;
+      });
+    const [qrImg, logo] = await Promise.all([load(qr), load("/logo-512.png")]);
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const ctx = c.getContext("2d")!;
+    ctx.drawImage(qrImg, 0, 0, size, size);
+    const box = size * 0.24;
+    const x = (size - box) / 2;
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.roundRect(x, x, box, box, box * 0.22);
+    ctx.fill();
+    const pad = box * 0.12;
+    ctx.drawImage(logo, x + pad, x + pad, box - pad * 2, box - pad * 2);
     const a = document.createElement("a");
-    a.href = data;
+    a.href = c.toDataURL("image/png");
     a.download = `fedline-${slug}.png`;
     a.click();
   };
+
   return (
     <>
       <div className="card-head">
         <h3>{t.panel.overview.qr}</h3>
       </div>
       <div className="qr-row">
-        <div className="qr-img" style={{ boxShadow: `0 0 40px -12px ${accent}` }} dangerouslySetInnerHTML={{ __html: svg }} />
+        <div className="qr-img" style={{ boxShadow: `0 0 40px -12px ${accent}` }}>
+          <div className="qr-svg" dangerouslySetInnerHTML={{ __html: svg }} />
+          <span className="qr-logo" aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-256.png" alt="" />
+          </span>
+        </div>
         <div>
           <p>{t.panel.overview.qrBody}</p>
           <button type="button" className="btn btn-ghost btn-sm" onClick={download}>
