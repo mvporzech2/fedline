@@ -10,6 +10,12 @@ export function discordAvatarUrl(id: string, hash: string | null | undefined, si
   return `https://cdn.discordapp.com/avatars/${id}/${hash}.${ext}?size=${size}`;
 }
 
+export function discordBannerUrl(id: string, hash: string | null | undefined, size = 600) {
+  if (!hash) return null;
+  const ext = hash.startsWith("a_") ? "gif" : "webp";
+  return `https://cdn.discordapp.com/banners/${id}/${hash}.${ext}?size=${size}`;
+}
+
 /** Discord snowflakes encode the account creation time. */
 export function discordCreatedAt(id: string): Date | null {
   try {

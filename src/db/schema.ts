@@ -7,6 +7,9 @@ export const users = pgTable("users", {
   globalName: text("global_name"),
   avatar: text("avatar"),
   locale: text("locale"),
+  banner: text("banner"), // Discord banner hash
+  premiumSince: timestamp("premium_since", { withTimezone: true }),
+  premiumPaymentId: text("premium_payment_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }).defaultNow().notNull(),
 });

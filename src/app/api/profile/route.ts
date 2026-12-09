@@ -7,7 +7,11 @@ import { getProfileByUserId } from "@/lib/data";
 import { normalizeSlug, validateSlugFormat } from "@/lib/slug";
 import { isAllowedAssetUrl, resolveSettings, type BioSettings } from "@/lib/settings";
 
-const ASSET_KEYS = ["avatarUrl", "backgroundUrl", "audioUrl", "cursorUrl"] as const;
+/** Every uploaded file a page references. */
+function assetUrls(s: BioSettings): string[] {
+  const list = [s.avatarUrl, s.backgroundUrl, s.bannerUrl, s.cursorUrl, ...s.tracks.flatMap((t) => [t.url, t.coverUrl])];
+  return list.filter((u): u is string => !!u);
+}
 
 function bad(reason: string, status = 400) {
   return NextResponse.json({ ok: false, reason }, { status });
@@ -72,8 +76,8 @@ export async function PATCH(req: Request) {
     nextSettings = resolveSettings(body.settings, current);
     update.settings = nextSettings;
     // remove replaced uploads from storage
-    const replaced = ASSET_KEYS.map((k) => (current[k] && current[k] !== nextSettings![k] ? current[k] : null));
-    void deleteBlobs(replaced);
+    const keep = new Set(assetUrls(nextSettings));
+    void deleteBlobs(assetUrls(current).filter((u) => !keep.has(u)));
   }
 
   try {
@@ -95,6 +99,6 @@ export async function DELETE(req: Request) {
   if (normalizeSlug(body.confirm ?? "") !== profile.slug) return bad("confirm");
   const s = resolveSettings(profile.settings);
   await db().delete(profiles).where(eq(profiles.id, profile.id));
-  await deleteBlobs(ASSET_KEYS.map((k) => s[k]));
+  await deleteBlobs(assetUrls(s));
   return NextResponse.json({ ok: true });
 }

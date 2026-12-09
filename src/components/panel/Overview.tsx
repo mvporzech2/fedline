@@ -29,7 +29,7 @@ export default function Overview({
   const checks = [
     { k: "avatar", done: !!s.avatarUrl },
     { k: "background", done: !!s.backgroundUrl },
-    { k: "audio", done: !!s.audioUrl },
+    { k: "audio", done: s.tracks.length > 0 },
     { k: "description", done: !!s.description.trim() },
     { k: "cursor", done: !!s.cursorUrl },
   ] as const;

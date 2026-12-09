@@ -14,7 +14,7 @@ export const DEMOS: { data: BioViewData; presence: LanyardData | null }[] = [
     data: {
       slug: "nyx",
       user: { id: "0", name: "nyx", avatar: avatar("#ff2340", "#2a0006", "#ffb3bd") },
-      badges: ["early", "dj", "customizer"],
+      badges: ["early", "premium", "rising"],
       viewCount: 4821,
       createdAt: "2026-03-14T12:00:00Z",
       settings: base({
@@ -24,7 +24,9 @@ export const DEMOS: { data: BioViewData; presence: LanyardData | null }[] = [
         bgEffect: "embers",
         nameEffect: "glow",
         accent: "#ff2340",
-        audioUrl: null,
+        avatarFrame: "spin",
+        nameGradient: true,
+        nameColors: ["#ff2340", "#ff9a3d"],
       }),
     },
     presence: {

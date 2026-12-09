@@ -1,9 +1,9 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { NameEffect } from "@/lib/settings";
 import Typewriter from "./Typewriter";
 
-export default function NameText({ name, effect }: { name: string; effect: NameEffect }) {
+export default function NameText({ name, effect, style, className = "" }: { name: string; effect: NameEffect; style?: CSSProperties; className?: string }) {
   const sparks = useMemo(
     () =>
       Array.from({ length: 7 }, (_, i) => ({
@@ -14,9 +14,14 @@ export default function NameText({ name, effect }: { name: string; effect: NameE
       })),
     [],
   );
-  if (effect === "typewriter") return <h1 className="bio-name"><Typewriter text={name} loop /></h1>;
+  if (effect === "typewriter")
+    return (
+      <h1 className={`bio-name ${className}`} style={style}>
+        <Typewriter text={name} loop />
+      </h1>
+    );
   return (
-    <h1 className={`bio-name fx-${effect}`} data-text={name}>
+    <h1 className={`bio-name fx-${effect} ${className}`} data-text={name} style={style}>
       {name}
       {effect === "sparkle" &&
         sparks.map((s, i) => (

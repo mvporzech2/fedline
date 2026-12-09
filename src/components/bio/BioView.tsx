@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import type { BioSettings } from "@/lib/settings";
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type TargetAndTransition } from "motion/react";
+import type { BioSettings, EntryAnimation, NameFont } from "@/lib/settings";
 import { hexToRgb } from "@/lib/settings";
 import type { BadgeId } from "@/lib/badges";
 import { useI18n } from "@/lib/i18n/client";
@@ -9,12 +9,18 @@ import BgEffects from "./BgEffects";
 import NameText from "./NameText";
 import Typewriter from "./Typewriter";
 import BadgeIcon from "./BadgeIcon";
+import AvatarFrame from "./AvatarFrame";
+import CursorFX from "./CursorFX";
+import Widgets from "./Widgets";
+import Visualizer from "./Visualizer";
+import { useAudioEngine } from "./useAudioEngine";
+import { useTabTitle } from "./useTabTitle";
 import { activityImage, useLanyard, type LanyardData } from "./useLanyard";
 
 export type BioViewData = {
   slug: string;
   settings: BioSettings;
-  user: { id: string; name: string; avatar: string };
+  user: { id: string; name: string; avatar: string; banner?: string | null };
   badges: BadgeId[];
   viewCount: number;
   createdAt: string;
@@ -22,29 +28,72 @@ export type BioViewData = {
 
 type Mode = "page" | "preview" | "demo";
 
-const FONT_MAP = {
+const FONT_MAP: Record<Exclude<NameFont, "inherit">, string> = {
   onest: "var(--f-body)",
   unbounded: "var(--f-display)",
   mono: "var(--f-mono)",
   serif: '"Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif',
+  russo: '"Russo One", var(--f-display)',
+  pixel: '"Press Start 2P", var(--f-mono)',
+  script: '"Pacifico", cursive',
+  glitch: '"Rubik Glitch", var(--f-display)',
+};
+
+const ease = [0.16, 1, 0.3, 1] as const;
+
+const ENTRY: Record<EntryAnimation, { hidden: TargetAndTransition; shown: TargetAndTransition }> = {
+  fade: {
+    hidden: { opacity: 0, y: 24, scale: 0.97, filter: "blur(8px)" },
+    shown: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: { duration: 0.9, ease } },
+  },
+  zoom: {
+    hidden: { opacity: 0, scale: 0.55, filter: "blur(14px)" },
+    shown: { opacity: 1, scale: 1, filter: "blur(0px)", transition: { type: "spring", stiffness: 140, damping: 16 } },
+  },
+  slide: {
+    hidden: { opacity: 0, y: 160 },
+    shown: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 110, damping: 17 } },
+  },
+  flip: {
+    hidden: { opacity: 0, rotateX: -85, y: 40, transformPerspective: 900 },
+    shown: { opacity: 1, rotateX: 0, y: 0, transformPerspective: 900, transition: { duration: 1.1, ease } },
+  },
+  glitch: {
+    hidden: { opacity: 0, x: 0, skewX: 0 },
+    shown: {
+      opacity: [0, 1, 0.2, 1, 0.5, 1],
+      x: [0, -18, 14, -8, 4, 0],
+      skewX: [0, 18, -12, 6, -2, 0],
+      filter: ["hue-rotate(0deg)", "hue-rotate(90deg)", "hue-rotate(-60deg)", "hue-rotate(30deg)", "hue-rotate(0deg)", "hue-rotate(0deg)"],
+      transition: { duration: 0.7, times: [0, 0.2, 0.4, 0.6, 0.8, 1] },
+    },
+  },
 };
 
 export default function BioView({ data, mode, presence: presenceOverride }: { data: BioViewData; mode: Mode; presence?: LanyardData | null }) {
   const { t, locale } = useI18n();
   const s = data.settings;
+  const rootRef = useRef<HTMLDivElement>(null);
   const lanyard = useLanyard(mode === "demo" ? null : data.user.id, s.discordPresence && mode !== "demo");
   const presence = presenceOverride !== undefined ? presenceOverride : s.discordPresence ? lanyard : null;
 
   const [entered, setEntered] = useState(mode !== "page" || !s.enterScreen);
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(s.volume);
   const counted = useRef(false);
-
   useEffect(() => setVolume(s.volume), [s.volume]);
-  useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume / 100;
-  }, [volume]);
+
+  const engine = useAudioEngine({
+    tracks: s.tracks,
+    playMode: s.playMode,
+    volume,
+    live: mode === "page",
+    reactive: s.audioReactive,
+    simulate: mode === "preview" && s.tracks.length > 0,
+    rootRef,
+  });
+
+  const avatar = s.avatarUrl || data.user.avatar;
+  useTabTitle(mode === "page", s.tabTitle, s.tabAnimation, s.tabAvatar ? avatar : null);
 
   const countView = useCallback(() => {
     if (mode !== "page" || counted.current) return;
@@ -65,38 +114,27 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
   useEffect(() => {
     if (mode === "page" && !s.enterScreen) {
       countView();
-      // Without an enter screen, try to autoplay (browsers may block this until a click).
-      audioRef.current?.play().then(() => setPlaying(true)).catch(() => {});
+      engine.play(); // browsers may block this until the first click
     }
-  }, [mode, s.enterScreen, countView]);
+  }, [mode, s.enterScreen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const enter = () => {
     setEntered(true);
     countView();
-    const a = audioRef.current;
-    if (a) {
-      a.volume = volume / 100;
-      a.play().then(() => setPlaying(true)).catch(() => {});
-    }
+    engine.play();
   };
 
-  const toggle = () => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (a.paused) a.play().then(() => setPlaying(true)).catch(() => {});
-    else {
-      a.pause();
-      setPlaying(false);
-    }
-  };
-
-  // 3D tilt
+  // tilt + parallax
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const rx = useSpring(useTransform(my, [-0.5, 0.5], [9, -9]), { stiffness: 160, damping: 18 });
   const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-11, 11]), { stiffness: 160, damping: 18 });
+  const bgx = useSpring(useTransform(mx, [-0.5, 0.5], [26, -26]), { stiffness: 60, damping: 20 });
+  const bgy = useSpring(useTransform(my, [-0.5, 0.5], [20, -20]), { stiffness: 60, damping: 20 });
+  const cx = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), { stiffness: 80, damping: 20 });
+  const cy = useSpring(useTransform(my, [-0.5, 0.5], [-8, 8]), { stiffness: 80, damping: 20 });
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!s.tilt || e.pointerType === "touch") return;
+    if ((!s.tilt && !s.parallax) || e.pointerType === "touch") return;
     const r = e.currentTarget.getBoundingClientRect();
     mx.set((e.clientX - r.left) / r.width - 0.5);
     my.set((e.clientY - r.top) / r.height - 0.5);
@@ -120,22 +158,38 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
   } as CSSProperties;
 
   const name = s.displayName || data.user.name;
-  const avatar = s.avatarUrl || data.user.avatar;
+  const banner = s.bannerUrl || (s.discordBanner ? data.user.banner : null) || null;
   const shownBadges = s.showBadges ? data.badges.filter((b) => !s.hiddenBadges.includes(b)) : [];
   const joined = new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : locale === "pl" ? "pl-PL" : "en-GB", { month: "short", year: "numeric" }).format(new Date(data.createdAt));
   const status = presence?.discord_status;
   const custom = presence?.activities.find((a) => a.type === 4)?.state;
+  const gradientName = s.nameGradient && s.nameEffect !== "rainbow" && s.nameEffect !== "shine";
+  const nameStyle = {
+    fontFamily: s.nameFont === "inherit" ? undefined : FONT_MAP[s.nameFont],
+    ...(gradientName ? { backgroundImage: `linear-gradient(90deg, ${s.nameColors.join(", ")})` } : {}),
+  } as CSSProperties;
+  const reactive = s.audioReactive && s.tracks.length > 0 && mode !== "demo";
+  const entry = ENTRY[s.entryAnimation];
 
   const card = (
-    <div className={`bio-card layout-${s.layout} align-${s.align} ${s.glowBorder ? "glow" : ""}`}>
-      <div className="bio-head">
-        <div className="bio-avatar">
+    <div className={`bio-card layout-${s.layout} align-${s.align} ${s.glowBorder ? "glow" : ""} ${banner ? "has-banner" : ""}`}>
+      {banner && (
+        <div className="bio-banner">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={avatar} alt="" draggable={false} />
-          {status && <span className={`bio-status st-${status}`} title={t.bio.status[status]} />}
+          <img src={banner} alt="" draggable={false} />
         </div>
+      )}
+      <div className="bio-head">
+        <AvatarFrame src={avatar} frame={s.avatarFrame} shape={s.avatarShape}>
+          {status && <span className={`bio-status st-${status}`} title={t.bio.status[status]} />}
+        </AvatarFrame>
         <div className="bio-id">
-          <NameText name={name} effect={s.nameEffect} />
+          <NameText
+            name={name}
+            effect={s.nameEffect}
+            style={nameStyle}
+            className={`${gradientName ? "name-grad" : ""} ${s.nameFont === "pixel" ? "name-pixel" : ""}`}
+          />
           {custom && <p className="bio-custom">{custom}</p>}
           {shownBadges.length > 0 && (
             <ul className="bio-badges">
@@ -177,17 +231,22 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
       )}
 
       {presence && <Presence p={presence} labels={t.bio} />}
+      {mode !== "demo" && <Widgets s={s} />}
     </div>
   );
 
   return (
     <div
-      className={`bio-root mode-${mode} ${entered ? "is-in" : ""}`}
+      ref={rootRef}
+      className={`bio-root mode-${mode} ${entered ? "is-in" : ""} ${reactive ? "reactive" : ""}`}
       style={style}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >
-      <div className="bio-bg" style={{ filter: s.bgBlur ? `blur(${s.bgBlur}px)` : undefined }}>
+      <motion.div
+        className="bio-bg"
+        style={{ filter: s.bgBlur ? `blur(${s.bgBlur}px)` : undefined, ...(s.parallax ? { x: bgx, y: bgy, scale: 1.06 } : {}) }}
+      >
         {s.backgroundUrl && s.backgroundType === "video" ? (
           <video key={s.backgroundUrl} src={s.backgroundUrl} autoPlay muted loop playsInline />
         ) : s.backgroundUrl ? (
@@ -196,44 +255,71 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
         ) : (
           <div className="bio-bg-fallback" />
         )}
-      </div>
+      </motion.div>
       <div className="bio-dim" style={{ opacity: s.bgDim / 100 }} />
-      <BgEffects effect={s.bgEffect} accent={s.accent} />
+      <BgEffects effect={s.bgEffect} accent={s.accent} energy={reactive ? engine.energy : undefined} />
 
       <div className="bio-stage">
-        <motion.div
-          className="bio-tilt"
-          style={s.tilt ? { rotateX: rx, rotateY: ry } : undefined}
-          initial={false}
-          animate={entered ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : { opacity: 0, y: 24, scale: 0.97, filter: "blur(8px)" }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        >
-          {card}
+        <motion.div className="bio-parallax" style={s.parallax ? { x: cx, y: cy } : undefined}>
+          <motion.div
+            key={mode === "preview" ? s.entryAnimation : "entry"}
+            className="bio-entry"
+            initial={entry.hidden}
+            animate={entered ? entry.shown : entry.hidden}
+          >
+            <motion.div className="bio-tilt" style={s.tilt ? { rotateX: rx, rotateY: ry } : undefined}>
+              {card}
+            </motion.div>
+          </motion.div>
         </motion.div>
+        {reactive && s.visualizer && (
+          <motion.div className="bio-viz-wrap" initial={{ opacity: 0 }} animate={{ opacity: entered && (engine.playing || mode === "preview") ? 1 : 0 }} transition={{ duration: 0.6 }}>
+            <Visualizer freq={engine.freq} accent={s.accent} />
+          </motion.div>
+        )}
       </div>
 
-      {s.audioUrl && mode === "page" && (
-        <audio ref={audioRef} src={s.audioUrl} loop preload="auto" onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
-      )}
+      {mode !== "demo" && <CursorFX trail={s.cursorTrail} click={s.clickEffect} accent={s.accent} rootRef={rootRef} />}
 
-      {s.audioUrl && s.showPlayer && mode !== "demo" && (
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+      {mode === "page" && engine.audioProps && <audio {...engine.audioProps} />}
+
+      {s.tracks.length > 0 && s.showPlayer && mode !== "demo" && (
         <motion.div
           className="bio-player"
           initial={{ opacity: 0, y: 20 }}
           animate={entered ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ delay: 0.5, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ delay: 0.5, duration: 0.6, ease }}
         >
-          <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="bio-play" disabled={mode !== "page"}>
-            {playing ? (
+          {engine.current?.coverUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="bio-cover" src={engine.current.coverUrl} alt="" />
+          )}
+          {engine.count > 1 && (
+            <button type="button" onClick={engine.prev} aria-label="Previous" className="bio-skip" disabled={mode !== "page"}>
+              <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM9.5 12 19 5v14z" /></svg>
+            </button>
+          )}
+          <button type="button" onClick={engine.toggle} aria-label={engine.playing ? "Pause" : "Play"} className="bio-play" disabled={mode !== "page"}>
+            {engine.playing ? (
               <svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
             ) : (
               <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg>
             )}
           </button>
-          <span className={`bio-bars ${playing ? "on" : ""}`} aria-hidden>
+          {engine.count > 1 && (
+            <button type="button" onClick={engine.next} aria-label="Next" className="bio-skip" disabled={mode !== "page"}>
+              <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM14.5 12 5 19V5z" /></svg>
+            </button>
+          )}
+          <span className={`bio-bars ${engine.playing || mode === "preview" ? "on" : ""}`} aria-hidden>
             <i /><i /><i /><i />
           </span>
-          <span className="bio-track">{s.audioTitle || "♪"}</span>
+          <AnimatePresence mode="wait">
+            <motion.span key={engine.index} className="bio-track" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
+              {engine.current?.title || "♪"}
+            </motion.span>
+          </AnimatePresence>
           <input
             type="range" min={0} max={100} value={volume}
             onChange={(e) => setVolume(Number(e.target.value))}
@@ -257,13 +343,13 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
             onClick={enter}
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.8, ease }}
           >
             <motion.span
               initial={{ opacity: 0, letterSpacing: "0.5em" }}
               animate={{ opacity: 1, letterSpacing: "0.08em" }}
               exit={{ opacity: 0, scale: 1.08 }}
-              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 1.1, ease }}
             >
               {s.enterText || t.bio.enter}
             </motion.span>

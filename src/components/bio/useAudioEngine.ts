@@ -1,0 +1,168 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import type { PlayMode, Track } from "@/lib/settings";
+
+function shuffled(n: number) {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * Playlist playback + optional real-time analysis of the music.
+ * `energy` (0–1, bass-weighted) and `freq` (spectrum) are refs so effects can read them every frame
+ * without re-rendering. In preview mode a simulated beat is produced instead of real audio.
+ */
+export function useAudioEngine({
+  tracks,
+  playMode,
+  volume,
+  live,
+  reactive,
+  simulate,
+  rootRef,
+}: {
+  tracks: Track[];
+  playMode: PlayMode;
+  volume: number;
+  live: boolean;
+  reactive: boolean;
+  simulate: boolean;
+  rootRef: RefObject<HTMLElement | null>;
+}) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const energy = useRef(0);
+  const freq = useRef<Uint8Array | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [pos, setPos] = useState(0);
+  const [corsFailed, setCorsFailed] = useState(false);
+  const ctxRef = useRef<{ ctx: AudioContext; analyser: AnalyserNode } | null>(null);
+
+  const key = tracks.map((t) => t.url).join("|");
+  const order = useMemo(() => (playMode === "shuffle" ? shuffled(tracks.length) : tracks.map((_, i) => i)), [key, playMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => setPos(0), [key, playMode]);
+  const index = order[pos] ?? 0;
+  const current = tracks[index] ?? null;
+  const useAnalyser = live && reactive && !corsFailed;
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume / 100;
+  }, [volume, current]);
+
+  const ensureAnalyser = useCallback(() => {
+    const a = audioRef.current;
+    if (!useAnalyser || !a || ctxRef.current) {
+      ctxRef.current?.ctx.resume().catch(() => {});
+      return;
+    }
+    try {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AC();
+      const src = ctx.createMediaElementSource(a);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.78;
+      src.connect(analyser);
+      analyser.connect(ctx.destination);
+      ctxRef.current = { ctx, analyser };
+      freq.current = new Uint8Array(analyser.frequencyBinCount);
+    } catch {
+      setCorsFailed(true);
+    }
+  }, [useAnalyser]);
+
+  const play = useCallback(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    ensureAnalyser();
+    a.volume = volume / 100;
+    a.play().then(() => setPlaying(true)).catch(() => {});
+  }, [ensureAnalyser, volume]);
+
+  const toggle = useCallback(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (a.paused) play();
+    else a.pause();
+  }, [play]);
+
+  const go = useCallback(
+    (d: 1 | -1) => {
+      if (tracks.length < 2) return;
+      setPos((p) => (p + d + order.length) % order.length);
+    },
+    [tracks.length, order.length],
+  );
+
+  // keep playing after switching tracks
+  const wasPlaying = useRef(false);
+  wasPlaying.current = playing;
+  useEffect(() => {
+    const a = audioRef.current;
+    if (a && wasPlaying.current) a.play().catch(() => {});
+  }, [index]);
+
+  // energy loop → CSS variable --beat
+  useEffect(() => {
+    if (!reactive || (!live && !simulate)) {
+      energy.current = 0;
+      rootRef.current?.style.setProperty("--beat", "0");
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const loop = (now: number) => {
+      let e = 0;
+      if (live && ctxRef.current && playing && freq.current) {
+        const data = freq.current;
+        ctxRef.current.analyser.getByteFrequencyData(data as Uint8Array<ArrayBuffer>);
+        let bass = 0;
+        for (let i = 1; i < 9; i++) bass += data[i];
+        e = Math.max(0, (bass / 8 / 255 - 0.45) / 0.55);
+      } else if (simulate) {
+        const beat = ((now - t0) / 500) % 1; // ~120 BPM
+        e = Math.pow(1 - beat, 3) * 0.9;
+        if (!freq.current) freq.current = new Uint8Array(128);
+        const f = freq.current;
+        for (let i = 0; i < f.length; i++) {
+          const base = 200 * Math.exp(-i / 28) + 40 * Math.sin(now / 300 + i * 0.4) ** 2;
+          f[i] = Math.min(255, base * (0.55 + e * 0.6));
+        }
+      }
+      energy.current += (e - energy.current) * 0.35;
+      rootRef.current?.style.setProperty("--beat", energy.current.toFixed(3));
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [reactive, live, simulate, playing, rootRef]);
+
+  useEffect(
+    () => () => {
+      ctxRef.current?.ctx.close().catch(() => {});
+    },
+    [],
+  );
+
+  const audioProps = current
+    ? {
+        ref: audioRef,
+        src: current.url,
+        preload: "auto" as const,
+        loop: tracks.length === 1,
+        crossOrigin: useAnalyser ? ("anonymous" as const) : undefined,
+        onPlay: () => setPlaying(true),
+        onPause: () => setPlaying(false),
+        onEnded: () => go(1),
+        onError: () => {
+          if (useAnalyser && !ctxRef.current) setCorsFailed(true);
+        },
+      }
+    : null;
+
+  return { audioProps, current, index, playing, play, toggle, next: () => go(1), prev: () => go(-1), energy, freq, count: tracks.length };
+}

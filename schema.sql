@@ -5,6 +5,9 @@ CREATE TABLE IF NOT EXISTS users (
   global_name text,
   avatar text,
   locale text,
+  banner text,
+  premium_since timestamptz,
+  premium_payment_id text,
   created_at timestamptz NOT NULL DEFAULT now(),
   last_login_at timestamptz NOT NULL DEFAULT now()
 );
@@ -34,3 +37,8 @@ CREATE TABLE IF NOT EXISTS views (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS views_unique_visit ON views (profile_id, day, visitor_hash);
 CREATE INDEX IF NOT EXISTS views_profile_day ON views (profile_id, day);
+
+-- Upgrade from the first version (safe to run more than once):
+ALTER TABLE users ADD COLUMN IF NOT EXISTS banner text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_since timestamptz;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_payment_id text;

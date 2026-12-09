@@ -2,10 +2,15 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/unbounded";
 import "@fontsource-variable/onest";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/russo-one";
+import "@fontsource/press-start-2p";
+import "@fontsource/pacifico";
+import "@fontsource/rubik-glitch";
 import "./base.css";
 import "./bio.css";
 import "./landing.css";
 import "./panel.css";
+import "./premium.css";
 import { getLocale } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
 

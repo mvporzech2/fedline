@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MutableRefObject } from "react";
 import type { BgEffect } from "@/lib/settings";
 
 type P = { x: number; y: number; vx: number; vy: number; r: number; a: number; t: number };
 
 const MATRIX_CHARS = "アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789FEDLINE";
 
-export default function BgEffects({ effect, accent }: { effect: BgEffect; accent: string }) {
+export default function BgEffects({ effect, accent, energy }: { effect: BgEffect; accent: string; energy?: MutableRefObject<number> }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -52,8 +52,10 @@ export default function BgEffects({ effect, accent }: { effect: BgEffect; accent
     let shoot: { x: number; y: number; l: number } | null = null;
 
     function frame(now: number) {
-      const dt = Math.min(3, (now - last) / 16.67);
+      const e = energy?.current ?? 0;
+      const dt = Math.min(3, (now - last) / 16.67) * (1 + e * 1.8);
       last = now;
+      ctx!.globalCompositeOperation = "source-over";
       if (effect === "matrix") {
         ctx!.fillStyle = "rgba(0,0,0,0.12)";
         ctx!.fillRect(0, 0, w, h);

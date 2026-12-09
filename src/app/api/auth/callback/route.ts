@@ -4,7 +4,7 @@ import { db, users } from "@/db";
 import { appUrl } from "@/lib/discord";
 import { createSessionToken, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 
-type DiscordUser = { id: string; username: string; global_name: string | null; avatar: string | null; locale?: string };
+type DiscordUser = { id: string; username: string; global_name: string | null; avatar: string | null; banner?: string | null; locale?: string };
 
 export async function GET(req: Request) {
   const base = appUrl(req);
@@ -58,10 +58,10 @@ export async function GET(req: Request) {
   try {
     await db()
       .insert(users)
-      .values({ id: me.id, username: me.username, globalName: me.global_name, avatar: me.avatar, locale: me.locale ?? null })
+      .values({ id: me.id, username: me.username, globalName: me.global_name, avatar: me.avatar, banner: me.banner ?? null, locale: me.locale ?? null })
       .onConflictDoUpdate({
         target: users.id,
-        set: { username: me.username, globalName: me.global_name, avatar: me.avatar, lastLoginAt: new Date() },
+        set: { username: me.username, globalName: me.global_name, avatar: me.avatar, banner: me.banner ?? null, lastLoginAt: new Date() },
       });
   } catch (e) {
     const c = ((e as { cause?: unknown })?.cause ?? e) as { code?: string; message?: string };

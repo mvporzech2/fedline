@@ -8,7 +8,7 @@ Next.js 16, Postgres (Drizzle), Vercel Blob for uploads, Discord login. UI in Po
 | Route | What it does |
 | --- | --- |
 | `/` | Landing page: live demo cards, panel showcase, link claim with live availability check, FAQ |
-| `/panel` | Discord login → "Create your BIO" → panel (Account / Customize / Links) |
+| `/panel` | Discord login → "Create your BIO" → panel (Account / Customize / Links / Premium) |
 | `/<slug>` | The public bio page (enter screen, music, background, effects, Discord status, view counter) |
 
 ## Deploy on Vercel (step by step)
@@ -34,9 +34,35 @@ Next.js 16, Postgres (Drizzle), Vercel Blob for uploads, Discord login. UI in Po
    | `AUTH_SECRET` | any long random string (`openssl rand -hex 32`) |
    | `APP_URL` | `https://fedline.pl` (must match the Discord redirect) |
    | `STAFF_IDS` | optional, your Discord user ID(s), comma-separated → Staff badge |
+   | `STRIPE_SECRET_KEY` | Stripe → Developers → API keys → Secret key (`sk_live_…` or `sk_test_…`) |
+   | `STRIPE_WEBHOOK_SECRET` | from the webhook you create in the Premium section below (`whsec_…`) |
 
 7. **Domain**: Vercel → Settings → Domains → add `fedline.pl` and set the DNS records it shows.
 8. Redeploy. Done.
+
+## Premium (19,99 zł, one-time) – Stripe setup
+
+1. Create an account at https://dashboard.stripe.com and finish the business details (needed for live payments).
+2. **Payment methods**: Settings → Payment methods → turn on **BLIK**, **Przelewy24** and **Cards**
+   (Apple Pay / Google Pay come with cards). Checkout shows whatever you enable there.
+3. **API key**: Developers → API keys → copy the *Secret key* into `STRIPE_SECRET_KEY` in Vercel.
+4. **Webhook**: Developers → Webhooks → *Add endpoint*
+   - URL: `https://www.fedline.pl/api/stripe/webhook`
+   - Events: `checkout.session.completed` and `checkout.session.async_payment_succeeded`
+   - Copy the *Signing secret* into `STRIPE_WEBHOOK_SECRET`.
+5. Redeploy.
+
+Test first with **test mode** keys (`sk_test_…`) and card `4242 4242 4242 4242`, any future date, any CVC.
+When it works, switch both variables to live keys and create the webhook again in live mode.
+
+Premium is also confirmed when the buyer returns to `/panel` after paying, so it switches on instantly
+even if the webhook is slow. To give Premium by hand:
+```sql
+update users set premium_since = now(), premium_payment_id = 'manual' where id = '<discord user id>';
+```
+
+**Updating an existing database** (if you created the tables before Premium existed): run
+`migrations/002_premium.sql` once in the Neon SQL editor.
 
 ## Local development
 
@@ -50,9 +76,11 @@ Uploads need a real `BLOB_READ_WRITE_TOKEN` even locally (copy it from Vercel).
 
 ## Notes
 
+- **Premium-only options** (avatar frames, cursor effects, entry animations + parallax, widgets) can be tried in the
+  panel preview by everyone, but the public page only shows them for accounts with Premium.
 - **Discord status** on bio pages uses the free Lanyard API. Each user must join `discord.gg/lanyard` once.
-- **Badges**: `early` (first 100 pages), `og` (Discord account 5+ years), `customizer`, `dj`, `rising` (100 views),
-  `popular` (1000 views) are automatic. `verified` and `premium` are granted by you:
+- **Badges**: `early` (first 100 pages), `og` (Discord account 5+ years), `rising` (100 views),
+  `popular` (1000 views) and `premium` (bought Premium) are automatic. `verified` is granted by you:
   ```sql
   update profiles set granted_badges = array_append(granted_badges, 'verified') where slug = 'someone';
   ```

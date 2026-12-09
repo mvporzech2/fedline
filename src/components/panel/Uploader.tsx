@@ -20,23 +20,28 @@ const ICON: Record<UploadKind, string> = {
   audio: "M20 3v12.5a3.5 3.5 0 1 1-2-3.2V7.2L9 9v8.5a3.5 3.5 0 1 1-2-3.2V5l13-2Z",
   avatar: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z",
   cursor: "M5 3l14 7.5-6.2 1.7L9.5 18 5 3Z",
+  banner: "M3 6h18v9H3V6Zm2 2v5h14V8H5Zm-2 9h18v2H3v-2Z",
+  cover: "M4 4h16v16H4V4Zm2 2v9.6l3-3 3 3 2-2 4 4V6H6Zm9 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
 };
 
-export default function Uploader({ kind, label, hint, value, isVideo, onUploaded, onRemove }: Props) {
+/** Validates and uploads a file straight to Vercel Blob, reporting progress. */
+export function useBlobUpload(kind: UploadKind) {
   const { t } = useI18n();
-  const input = useRef<HTMLInputElement>(null);
   const [pct, setPct] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [drag, setDrag] = useState(false);
   const rule = UPLOAD_RULES[kind];
-
-  const handle = async (file: File | undefined) => {
-    if (!file) return;
+  const run = async (file: File): Promise<string | null> => {
     setErr(null);
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
     const typeOk = rule.types.includes(file.type) || (kind === "cursor" && ["cur", "ico"].includes(ext)) || (kind === "audio" && ["mp3", "m4a"].includes(ext));
-    if (!typeOk) return setErr(t.panel.customize.assets.badType);
-    if (file.size > rule.maxBytes) return setErr(t.panel.customize.assets.tooBig);
+    if (!typeOk) {
+      setErr(t.panel.customize.assets.badType);
+      return null;
+    }
+    if (file.size > rule.maxBytes) {
+      setErr(t.panel.customize.assets.tooBig);
+      return null;
+    }
     setPct(0);
     try {
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60) || "file";
@@ -47,14 +52,31 @@ export default function Uploader({ kind, label, hint, value, isVideo, onUploaded
         multipart: file.size > 8 * 1024 * 1024,
         onUploadProgress: (p) => setPct(p.percentage),
       });
-      onUploaded(blob.url, file);
+      return blob.url;
     } catch (e) {
       console.error(e);
       setErr(t.panel.customize.assets.uploadError);
+      return null;
     } finally {
       setPct(null);
-      if (input.current) input.current.value = "";
     }
+  };
+  return { run, pct, err, accept: rule.accept };
+}
+
+export default function Uploader({ kind, label, hint, value, isVideo, onUploaded, onRemove }: Props) {
+  const { t } = useI18n();
+  const input = useRef<HTMLInputElement>(null);
+  const [drag, setDrag] = useState(false);
+  const up = useBlobUpload(kind);
+  const pct = up.pct;
+  const err = up.err;
+
+  const handle = async (file: File | undefined) => {
+    if (!file) return;
+    const url = await up.run(file);
+    if (url) onUploaded(url, file);
+    if (input.current) input.current.value = "";
   };
 
   return (
@@ -114,7 +136,7 @@ export default function Uploader({ kind, label, hint, value, isVideo, onUploaded
           )}
         </AnimatePresence>
       </div>
-      <input ref={input} type="file" accept={rule.accept} hidden onChange={(e) => handle(e.target.files?.[0])} />
+      <input ref={input} type="file" accept={up.accept} hidden onChange={(e) => handle(e.target.files?.[0])} />
       <div className="up-actions">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => input.current?.click()} disabled={pct !== null}>
           {value ? t.common.replace : t.common.upload}

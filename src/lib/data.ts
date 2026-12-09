@@ -2,14 +2,30 @@ import "server-only";
 import { and, eq, gte, sql, desc } from "drizzle-orm";
 import { db, users, profiles, views, type Profile, type User } from "@/db";
 import { getSessionUserId } from "./session";
-import { resolveSettings, type BioSettings } from "./settings";
+import { applyPremium, resolveSettings, type BioSettings } from "./settings";
 import { computeBadges, type BadgeId } from "./badges";
-import { discordAvatarUrl } from "./discord";
+import { discordAvatarUrl, discordBannerUrl } from "./discord";
 
-export type PublicUser = { id: string; name: string; username: string; avatar: string };
+export type PublicUser = {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string;
+  banner: string | null;
+  premium: boolean;
+  premiumSince: string | null;
+};
 
 export function toPublicUser(u: User): PublicUser {
-  return { id: u.id, name: u.globalName || u.username, username: u.username, avatar: discordAvatarUrl(u.id, u.avatar) };
+  return {
+    id: u.id,
+    name: u.globalName || u.username,
+    username: u.username,
+    avatar: discordAvatarUrl(u.id, u.avatar),
+    banner: discordBannerUrl(u.id, u.banner),
+    premium: !!u.premiumSince,
+    premiumSince: u.premiumSince ? u.premiumSince.toISOString() : null,
+  };
 }
 
 export async function getCurrentUser(): Promise<User | null> {
@@ -41,6 +57,7 @@ export async function getProfileBySlug(slug: string) {
 
 export type BioData = {
   slug: string;
+  premium: boolean;
   settings: BioSettings;
   user: PublicUser;
   badges: BadgeId[];
@@ -48,22 +65,39 @@ export type BioData = {
   createdAt: string;
 };
 
-export function buildBioData(profile: Profile, user: User): BioData {
-  const settings = resolveSettings(profile.settings);
+/**
+ * @param raw keep premium-only options even without Premium (used by the panel editor so
+ * people can try them in the live preview). The public page always strips them.
+ */
+export function buildBioData(profile: Profile, user: User, opts: { raw?: boolean } = {}): BioData {
+  const premium = !!user.premiumSince;
+  const stored = resolveSettings(profile.settings);
+  const settings = opts.raw ? stored : applyPremium(stored, premium);
   return {
     slug: profile.slug,
+    premium,
     settings,
     user: toPublicUser(user),
     badges: computeBadges({
       profileId: profile.id,
       userId: user.id,
       viewCount: profile.viewCount,
-      settings,
       granted: profile.grantedBadges,
+      premium,
     }),
     viewCount: profile.viewCount,
     createdAt: profile.createdAt.toISOString(),
   };
+}
+
+/** Grant Premium (idempotent). Returns true when the account now has Premium. */
+export async function grantPremium(userId: string, paymentId: string) {
+  const [u] = await db()
+    .update(users)
+    .set({ premiumSince: sql`coalesce(${users.premiumSince}, now())`, premiumPaymentId: sql`coalesce(${users.premiumPaymentId}, ${paymentId})` })
+    .where(eq(users.id, userId))
+    .returning({ id: users.id });
+  return !!u;
 }
 
 export type Analytics = {

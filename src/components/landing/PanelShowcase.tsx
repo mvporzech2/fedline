@@ -121,7 +121,7 @@ function AccountMock() {
         ))}
       </div>
       <div className="mock-badges">
-        {(["early", "dj", "customizer", "rising"] as const).map((b, i) => (
+        {(["early", "premium", "og", "rising"] as const).map((b, i) => (
           <motion.span key={b} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.5 + i * 0.07, type: "spring", stiffness: 400, damping: 20 }}>
             <BadgeIcon id={b} size={16} />
             {t.panel.badges.names[b]}
