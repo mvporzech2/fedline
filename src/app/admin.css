@@ -1247,3 +1247,54 @@
 @media (prefers-reduced-motion: reduce) {
   .page-loader, .pl-mark, .pl-line b { animation: none; }
 }
+
+/* blob check */
+.adm-blob .card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.adm-blob-res {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13.5px;
+}
+.adm-blob-res strong {
+  font-size: 15px;
+}
+.adm-blob-res.ok strong {
+  color: var(--ok);
+}
+.adm-blob-res.bad strong {
+  color: var(--red-hot);
+}
+.adm-blob-res p {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.adm-blob-env {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-blob-env li {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  background: var(--surface-2);
+}
+.adm-blob-env li.y {
+  color: var(--ok);
+}
+.adm-blob-env li.n {
+  color: var(--ash-dim);
+  text-decoration: line-through;
+}

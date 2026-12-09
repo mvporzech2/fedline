@@ -16,16 +16,17 @@ import PremiumTab from "./PremiumTab";
 import { CROWN } from "./PremiumGate";
 import CrewTab from "./CrewTab";
 import GamingTab from "./GamingTab";
+import AboutTab from "./AboutTab";
 import LinksTab from "./LinksTab";
 import type { CrewPanelState } from "@/lib/crew-shared";
 
 export type MainTab = "account" | "customize" | "links" | "crew" | "other" | "premium";
 export type SubTab = "overview" | "analytics" | "badges" | "settings";
-export type OtherTab = "gaming";
+export type OtherTab = "about" | "gaming";
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
 const SUBS: SubTab[] = ["overview", "analytics", "badges", "settings"];
-const OTHER_SUBS: OtherTab[] = ["gaming"];
+const OTHER_SUBS: OtherTab[] = ["about", "gaming"];
 const TABS: MainTab[] = ["account", "customize", "links", "crew", "other", "premium"];
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -57,7 +58,7 @@ export default function PanelApp({
   const [tab, setTab] = useState<MainTab>(premiumResult ? "premium" : "account");
   const [notice, setNotice] = useState(premiumResult);
   const [sub, setSub] = useState<SubTab>("overview");
-  const [other, setOther] = useState<OtherTab>("gaming");
+  const [other, setOther] = useState<OtherTab>("about");
   const [crew, setCrew] = useState<CrewPanelState>(initialCrew);
   const [settings, setSettings] = useState<BioSettings>(initialBio.settings);
   const [slug, setSlug] = useState(initialBio.slug);
@@ -322,6 +323,7 @@ export default function PanelApp({
             {tab === "customize" && <Customize bio={bio} update={update} premium={user.premium} onUpgrade={() => setTab("premium")} />}
             {tab === "crew" && <CrewTab state={crew} onState={setCrew} user={user} settings={settings} update={update} onUpgrade={() => setTab("premium")} />}
             {tab === "other" && other === "gaming" && <GamingTab bio={bio} update={update} />}
+            {tab === "other" && other === "about" && <AboutTab bio={bio} update={update} />}
             {tab === "premium" && (
               <PremiumTab user={user} avatar={settings.avatarUrl || user.avatar} accent={settings.accent} name={settings.displayName || user.name} onCustomize={() => setTab("customize")} />
             )}

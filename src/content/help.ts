@@ -113,9 +113,11 @@ const pl: HelpCategory[] = [
         "Na telefonach ikony z krawędzi i z góry pokazują się nad kartą, żeby nie zasłaniały profilu.",
         "Kolor ikon: kolory marek, kolor akcentu albo białe. Suwak „Widoczność ikon” przyciemnia je, a po najechaniu zapalają się w pełni.",
       ] },
-      { id: "page-screens", t: "Muzyka i ekipa niżej na stronie", body: [
-        "Profil ma do trzech ekranów. Na pierwszym jest karta. Po przewinięciu w dół jest odtwarzacz z utworem, okładką i playlistą, a na końcu karta Twojej ekipy.",
-        "Na dole pierwszego ekranu pokazujemy strzałkę z tytułem utworu, która przewija do odtwarzacza. Kliknięcie tagu ekipy pod nickiem przewija do karty ekipy.",
+      { id: "page-screens", t: "Ekrany profilu: O mnie, muzyka i ekipa", body: [
+        "Profil ma do czterech ekranów: karta, „O mnie”, odtwarzacz z playlistą i karta ekipy. Pokazujemy tylko te, które masz uzupełnione.",
+        "Strona nie przewija się płynnie: jedno przewinięcie kółkiem, przesunięcie palcem albo strzałka na klawiaturze przenosi od razu na następny ekran. Kropki z boku pokazują, gdzie jesteś, i można je klikać.",
+        "Ekran „O mnie” ustawisz w Inne → O mnie: nagłówek, do 8 punktów (pogrubienie **tak**, linki same stają się klikalne) i zegar z Twoją strefą czasową.",
+        "Kliknięcie tagu ekipy pod nickiem przenosi od razu do karty ekipy.",
         "Po najechaniu na odznaki, wyświetlenia, datę dołączenia czy ikony linków pojawia się podpis, np. „Zweryfikowany” albo „Wyświetlenia profilu”.",
       ] },
     ],
@@ -360,9 +362,11 @@ const en: HelpCategory[] = [
         "On phones, edge and top icons show above the card so they don't cover your profile.",
         "Icon color: brand colors, your accent color or white. The “Icon visibility” slider dims them; they light up fully on hover.",
       ] },
-      { id: "page-screens", t: "Music and crew further down", body: [
-        "Your page has up to three screens. The first shows your card. Scroll down for the player with the song, cover and playlist, and at the end your crew's card.",
-        "An arrow with the song title at the bottom of the first screen scrolls to the player. Clicking the crew tag under your name scrolls to the crew card.",
+      { id: "page-screens", t: "Profile screens: About, music and crew", body: [
+        "Your page has up to four screens: the card, “About me”, the player with playlist and the crew card. Only the ones you've filled in are shown.",
+        "The page doesn't scroll freely: one wheel scroll, swipe or arrow key takes you straight to the next screen. The dots on the side show where you are and can be clicked.",
+        "Set up the About screen in More → About: a heading, up to 8 points (bold **like this**, links become clickable on their own) and a clock in your time zone.",
+        "Clicking the crew tag under your name jumps straight to the crew card.",
         "Hovering badges, views, join date or link icons shows a label, e.g. “Verified” or “Profile views”.",
       ] },
     ],
@@ -607,9 +611,11 @@ const uk: HelpCategory[] = [
         "На телефонах іконки з країв і згори показуються над карткою, щоб не закривати профіль.",
         "Колір іконок: кольори брендів, акцентний колір або білі. Повзунок «Видимість іконок» приглушує їх, а при наведенні вони світяться повністю.",
       ] },
-      { id: "page-screens", t: "Музика і команда нижче на сторінці", body: [
-        "Профіль має до трьох екранів. На першому картка. Прокрути вниз, щоб побачити плеєр із треком, обкладинкою і плейлистом, а в кінці картку твоєї команди.",
-        "Стрілка з назвою треку внизу першого екрана прокручує до плеєра. Натискання тегу команди під ніком прокручує до картки команди.",
+      { id: "page-screens", t: "Екрани профілю: про мене, музика і команда", body: [
+        "Профіль має до чотирьох екранів: картка, «Про мене», плеєр із плейлистом і картка команди. Показуємо лише заповнені.",
+        "Сторінка не прокручується плавно: одне прокручування коліщатком, свайп або стрілка на клавіатурі одразу переносить на наступний екран. Крапки збоку показують, де ти, і їх можна натискати.",
+        "Екран «Про мене» налаштуєш в Інше → Про мене: заголовок, до 8 пунктів (жирний **так**, посилання самі стають клікабельними) і годинник у твоєму часовому поясі.",
+        "Натискання тегу команди під ніком одразу переносить до картки команди.",
         "При наведенні на значки, перегляди, дату приєднання чи іконки посилань з'являється підпис, напр. «Верифікований» або «Перегляди профілю».",
       ] },
     ],

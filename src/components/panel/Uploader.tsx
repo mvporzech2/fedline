@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
 import { AnimatePresence, motion } from "motion/react";
-import { UPLOAD_RULES, type UploadKind } from "@/lib/uploads";
+import { DIRECT_MAX, UPLOAD_RULES, type UploadKind } from "@/lib/uploads";
 import { useI18n } from "@/lib/i18n/client";
 
 type Props = {
@@ -26,25 +26,82 @@ const ICON: Record<UploadKind, string> = {
   crewBanner: "M3 6h18v9H3V6Zm2 2v5h14V8H5Zm-2 9h18v2H3v-2Z",
 };
 
-/** Validates and uploads a file straight to Vercel Blob, reporting progress. */
+/** No progress for this long = the upload is stuck (the Blob client would otherwise keep retrying for minutes). */
+const STALL_MS = 20_000;
+
+type UploadFailure = { code: string; message?: string };
+
+/** Backup path: send the file through our own server (files up to 4 MB). */
+async function directUpload(file: File, kind: UploadKind, onProgress: (p: number) => void): Promise<{ url: string } | UploadFailure> {
+  return new Promise((resolve) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("kind", kind);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload/direct");
+    xhr.timeout = 90_000;
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress((e.loaded / e.total) * 100);
+    xhr.onload = () => {
+      try {
+        const j = JSON.parse(xhr.responseText) as { ok: boolean; url?: string; code?: string; message?: string };
+        resolve(j.ok && j.url ? { url: j.url } : { code: j.code ?? `http_${xhr.status}`, message: j.message });
+      } catch {
+        resolve({ code: `http_${xhr.status}` });
+      }
+    };
+    xhr.onerror = () => resolve({ code: "network" });
+    xhr.ontimeout = () => resolve({ code: "stalled" });
+    xhr.send(fd);
+  });
+}
+
+/** Validates and uploads a file to Vercel Blob, reporting progress. Never spins forever. */
 export function useBlobUpload(kind: UploadKind) {
   const { t } = useI18n();
+  const a = t.panel.customize.assets;
   const [pct, setPct] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const ctrl = useRef<AbortController | null>(null);
+  const cancelled = useRef(false);
   const rule = UPLOAD_RULES[kind];
+
+  const explain = (f: UploadFailure) => {
+    const errs = a.errors as Record<string, string>;
+    const text = errs[f.code] ?? a.uploadError;
+    return f.code in errs ? text : `${text} (${f.code}${f.message ? `: ${f.message.slice(0, 140)}` : ""})`;
+  };
+
+  const cancel = () => {
+    cancelled.current = true;
+    ctrl.current?.abort();
+  };
+
   const run = async (file: File): Promise<string | null> => {
     setErr(null);
+    cancelled.current = false;
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
     const typeOk = rule.types.includes(file.type) || (kind === "cursor" && ["cur", "ico"].includes(ext)) || (kind === "audio" && ["mp3", "m4a"].includes(ext));
     if (!typeOk) {
-      setErr(t.panel.customize.assets.badType);
+      setErr(a.badType);
       return null;
     }
     if (file.size > rule.maxBytes) {
-      setErr(t.panel.customize.assets.tooBig);
+      setErr(a.tooBig);
       return null;
     }
     setPct(0);
+    const c = new AbortController();
+    ctrl.current = c;
+    let lastMove = Date.now();
+    let lastPct = -1;
+    let stalled = false;
+    const watchdog = setInterval(() => {
+      // big files go up in parts, so progress can pause longer between updates
+      if (Date.now() - lastMove > (file.size > 8 * 1024 * 1024 ? STALL_MS * 2 : STALL_MS)) {
+        stalled = true;
+        c.abort();
+      }
+    }, 1000);
     try {
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60) || "file";
       const blob = await upload(`${kind}/${safe}`, file, {
@@ -52,18 +109,48 @@ export function useBlobUpload(kind: UploadKind) {
         handleUploadUrl: "/api/upload",
         clientPayload: JSON.stringify({ kind }),
         multipart: file.size > 8 * 1024 * 1024,
-        onUploadProgress: (p) => setPct(p.percentage),
+        abortSignal: c.signal,
+        onUploadProgress: (p) => {
+          if (p.percentage !== lastPct) {
+            lastPct = p.percentage;
+            lastMove = Date.now();
+          }
+          setPct(p.percentage);
+        },
       });
       return blob.url;
     } catch (e) {
-      console.error(e);
-      setErr(t.panel.customize.assets.uploadError);
+      if (cancelled.current) return null;
+      const name = (e as Error)?.name ?? "";
+      const message = (e as Error)?.message ?? "";
+      console.error("[upload] direct to Blob failed", stalled ? "(stalled)" : "", e);
+      if (name === "BlobContentTypeNotAllowedError") {
+        setErr(a.badType);
+        return null;
+      }
+      if (name === "BlobFileTooLargeError") {
+        setErr(a.tooBig);
+        return null;
+      }
+      // second try through our own server (works around browser/network problems and tells us the real error)
+      if (file.size <= DIRECT_MAX) {
+        clearInterval(watchdog);
+        setPct(0);
+        const r = await directUpload(file, kind, (p) => setPct(p));
+        if ("url" in r) return r.url;
+        console.error("[upload] backup upload failed", r);
+        setErr(explain(r));
+        return null;
+      }
+      setErr(explain(stalled ? { code: "stalled" } : { code: name || "unknown", message }));
       return null;
     } finally {
+      clearInterval(watchdog);
+      ctrl.current = null;
       setPct(null);
     }
   };
-  return { run, pct, err, accept: rule.accept };
+  return { run, pct, err, accept: rule.accept, cancel };
 }
 
 export default function Uploader({ kind, label, hint, value, isVideo, onUploaded, onRemove }: Props) {
@@ -131,6 +218,16 @@ export default function Uploader({ kind, label, hint, value, isVideo, onUploaded
               <span>
                 {t.common.uploading} {Math.round(pct)}%
               </span>
+              <button
+                type="button"
+                className="up-cancel"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  up.cancel();
+                }}
+              >
+                {t.common.cancel}
+              </button>
               <i>
                 <motion.b animate={{ width: `${pct}%` }} transition={{ ease: "easeOut" }} />
               </i>

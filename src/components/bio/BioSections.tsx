@@ -1,7 +1,8 @@
 "use client";
-import { type CSSProperties, type RefObject } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { Track } from "@/lib/settings";
+import type { AboutItem, Track } from "@/lib/settings";
+import RichLine from "./RichLine";
 import { hexToRgb } from "@/lib/settings";
 import type { CrewCard } from "@/lib/crew-shared";
 import { useI18n } from "@/lib/i18n/client";
@@ -22,10 +23,9 @@ type Engine = {
   seek: (f: number) => void;
 };
 
-const reveal = (root: RefObject<HTMLElement | null>) => ({
+const reveal = (active: boolean) => ({
   initial: { opacity: 0, y: 50, scale: 0.97, filter: "blur(6px)" },
-  whileInView: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" },
-  viewport: { root, amount: 0.35, once: true },
+  animate: active ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : { opacity: 0, y: 50, scale: 0.97, filter: "blur(6px)" },
   transition: { duration: 0.8, ease },
 });
 
@@ -36,7 +36,7 @@ export function MusicSection({
   volume,
   onVolume,
   live,
-  root,
+  active,
   simulated,
   children,
 }: {
@@ -45,7 +45,7 @@ export function MusicSection({
   volume: number;
   onVolume: (v: number) => void;
   live: boolean;
-  root: RefObject<HTMLElement | null>;
+  active: boolean;
   simulated: boolean;
   children?: React.ReactNode;
 }) {
@@ -54,7 +54,7 @@ export function MusicSection({
   const cur = engine.current;
   const on = engine.playing || simulated;
   return (
-    <motion.div className="bio-music" {...reveal(root)}>
+    <motion.div className="bio-music" {...reveal(active)}>
       <div className={`bm-cover ${on ? "is-on" : ""}`}>
         {cur?.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -133,12 +133,12 @@ export function MusicSection({
 }
 
 /** Third screen: the crew. */
-export function CrewSection({ crew, root, mode }: { crew: CrewCard; root: RefObject<HTMLElement | null>; mode: "page" | "preview" | "demo" }) {
+export function CrewSection({ crew, active, mode }: { crew: CrewCard; active: boolean; mode: "page" | "preview" | "demo" }) {
   const { t, locale } = useI18n();
   const c = t.crew;
   const members = crew.members ?? [];
   return (
-    <motion.div className="bio-crewcard" style={{ "--crew": crew.color, "--crew-rgb": hexToRgb(crew.color) } as CSSProperties} {...reveal(root)}>
+    <motion.div className="bio-crewcard" style={{ "--crew": crew.color, "--crew-rgb": hexToRgb(crew.color) } as CSSProperties} {...reveal(active)}>
       <small className="bc-label">{t.bio.crewLabel}</small>
       <div className="bc-head">
         {crew.logoUrl ? (
@@ -192,3 +192,103 @@ export function ScrollHint({ label, onClick, show }: { label: string; onClick: (
     </motion.button>
   );
 }
+
+/* ------------------------------------------------------------------ about screen */
+
+function useNow() {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+/** Minutes from UTC for a zone at a moment, from Intl's "GMT+5:30" style names. */
+function offsetMinutes(tz: string | undefined, at: number) {
+  try {
+    const name = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value ?? "GMT";
+    const m = name.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+    if (!m) return 0;
+    return (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0));
+  } catch {
+    return 0;
+  }
+}
+
+function ClockCard({ tz }: { tz: string }) {
+  const { t, locale } = useI18n();
+  const a = t.bio.about;
+  const now = useNow();
+  const loc = locale === "uk" ? "uk-UA" : locale === "pl" ? "pl-PL" : "en-GB";
+  let h = 0, m = 0, sec = 0, time = "--:--:--", date = "", gmt = "", rel = "";
+  if (now !== null) {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(now);
+    const g = (k: string) => Number(parts.find((p) => p.type === k)?.value ?? 0);
+    h = g("hour");
+    m = g("minute");
+    sec = g("second");
+    time = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+    date = new Intl.DateTimeFormat(loc, { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(now);
+    const own = offsetMinutes(tz, now);
+    const mine = offsetMinutes(undefined, now);
+    const sign = own >= 0 ? "+" : "-";
+    const abs = Math.abs(own);
+    gmt = `GMT${sign}${Math.floor(abs / 60)}${abs % 60 ? `:${String(abs % 60).padStart(2, "0")}` : ""}`;
+    const diff = (own - mine) / 60;
+    const hours = Math.abs(diff).toLocaleString(locale, { maximumFractionDigits: 1 });
+    rel = diff === 0 ? a.sameZone : fmt(diff > 0 ? a.ahead : a.behind, { h: hours });
+  }
+  const city = tz.split("/").pop()?.replace(/_/g, " ");
+  return (
+    <div className="ab-card ab-clock">
+      <svg className="ab-face" viewBox="0 0 48 48" aria-hidden>
+        <circle cx="24" cy="24" r="22.5" className="ab-face-ring" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <line key={i} x1="24" y1={i % 3 === 0 ? 3.5 : 4.5} x2="24" y2={i % 3 === 0 ? 8 : 6.5} transform={`rotate(${i * 30} 24 24)`} className={i % 3 === 0 ? "ab-tick big" : "ab-tick"} />
+        ))}
+        <line x1="24" y1="24" x2="24" y2="13" className="ab-hand h" transform={`rotate(${(h % 12) * 30 + m * 0.5} 24 24)`} />
+        <line x1="24" y1="24" x2="24" y2="8.5" className="ab-hand m" transform={`rotate(${m * 6 + sec * 0.1} 24 24)`} />
+        <line x1="24" y1="27" x2="24" y2="7" className="ab-hand s" transform={`rotate(${sec * 6} 24 24)`} />
+        <circle cx="24" cy="24" r="1.6" className="ab-pin" />
+      </svg>
+      <div className="ab-clock-txt">
+        <strong>{time}</strong>
+        <span>{date && `${date}, ${gmt}`}</span>
+        <small>{rel}</small>
+      </div>
+      <em className="ab-city">{city}</em>
+    </div>
+  );
+}
+
+/** Second screen: "about me" in a terminal-ish style, with an optional clock. */
+export function AboutSection({ title, items, clock, timezone, active }: { title: string; items: AboutItem[]; clock: boolean; timezone: string; active: boolean }) {
+  const { t } = useI18n();
+  const shown = items.filter((x) => x.label || x.text);
+  return (
+    <motion.div className="bio-about" initial="hidden" animate={active ? "shown" : "hidden"} variants={{ shown: { transition: { staggerChildren: 0.1 } } }}>
+      <motion.h2 variants={item}>{title || t.bio.about.defaultTitle}</motion.h2>
+      {shown.length > 0 && (
+        <motion.ul className="ab-card ab-list" variants={item}>
+          {shown.map((x) => (
+            <li key={x.id}>
+              {x.label && <strong>{x.label}:</strong>} <RichLine text={x.text} />
+            </li>
+          ))}
+        </motion.ul>
+      )}
+      {clock && (
+        <motion.div variants={item}>
+          <ClockCard tz={timezone} />
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}
+
+const item = {
+  hidden: { opacity: 0, y: 28, filter: "blur(6px)" },
+  shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease } },
+};

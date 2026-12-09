@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq, sql } from "drizzle-orm";
-import { del } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
+import { BLOB_TIMEOUT_MS, blobEnv, explainBlobError } from "@/lib/blob-diagnose";
 import { db, premiumCodes, profiles, users } from "@/db";
 import { logAdmin, requireAdmin } from "@/lib/admin";
 import { generateCode, normalizeCode } from "@/lib/codes";
@@ -30,6 +31,23 @@ export async function POST(req: Request) {
   const d = db();
 
   switch (b.action) {
+    case "blobCheck": {
+      // tries a tiny upload + delete with the server's credentials and reports what happened
+      const env = blobEnv();
+      const t0 = Date.now();
+      try {
+        const b = await put(`diag/check-${Date.now()}.txt`, "fedline upload check", { access: "public", addRandomSuffix: true, contentType: "text/plain", abortSignal: AbortSignal.timeout(BLOB_TIMEOUT_MS) });
+        const ms = Date.now() - t0;
+        let readable = false;
+        try {
+          readable = (await fetch(b.url, { cache: "no-store" })).ok;
+        } catch {}
+        await del(b.url).catch(() => {});
+        return NextResponse.json({ ok: true, result: { ok: true, ms, readable, host: new URL(b.url).hostname, env } });
+      } catch (e) {
+        return NextResponse.json({ ok: true, result: { ok: false, ms: Date.now() - t0, ...explainBlobError(e), env } });
+      }
+    }
     case "deleteCrew": {
       const id = Number(b.crewId);
       if (!Number.isInteger(id)) return err("missing", 404);

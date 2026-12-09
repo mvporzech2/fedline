@@ -246,9 +246,76 @@ function Overview({ stats, onOpen }: { stats: AdminStats; onOpen: (slug: string)
             ))}
           </div>
         </div>
+        <BlobCheck />
         <MiniList title="Najnowsze strony" rows={stats.recent} meta={(r) => dt(r.createdAt)} onOpen={onOpen} />
         <MiniList title="Najpopularniejsze" rows={stats.top} meta={(r) => `${r.views.toLocaleString("pl-PL")} wyśw.`} onOpen={onOpen} />
       </div>
+    </div>
+  );
+}
+
+type BlobResult = {
+  ok: boolean;
+  ms: number;
+  readable?: boolean;
+  host?: string;
+  code?: string;
+  message?: string;
+  env: { readWriteToken: boolean; tokenLooksValid: boolean; storeIdFromToken: string | null; blobStoreId: boolean; oidc: boolean };
+};
+
+const BLOB_FIX: Record<string, string> = {
+  no_token: "Na Vercelu: Storage → Blob → Twój magazyn → Connect Project → zaznacz Production, Preview i Development. Potem Redeploy.",
+  private_store: "Magazyn jest prywatny, a strona pokazuje pliki publicznie. Utwórz nowy magazyn Blob z dostępem Public, podłącz go do projektu, usuń stary i zrób Redeploy.",
+  oidc: "Podłącz magazyn do projektu we wszystkich środowiskach (Production, Preview, Development) i zrób Redeploy.",
+  forbidden: "Token nie pasuje do magazynu. Odłącz i podłącz magazyn ponownie, potem Redeploy.",
+  store_missing: "Magazyn został usunięty. Utwórz nowy (Public), podłącz do projektu i zrób Redeploy.",
+  suspended: "Magazyn jest zawieszony. Sprawdź limity i płatności w Vercelu.",
+};
+
+/** One-click check of file uploads (Vercel Blob) for admins. */
+function BlobCheck() {
+  const [busy, setBusy] = useState(false);
+  const [r, setR] = useState<BlobResult | null>(null);
+  const check = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "blobCheck" }) });
+      const j = (await res.json()) as { result?: BlobResult };
+      setR(j.result ?? null);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="card adm-blob">
+      <div className="card-head">
+        <h3>Wgrywanie plików</h3>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={check} disabled={busy}>
+          {busy ? "Sprawdzam…" : "Sprawdź"}
+        </button>
+      </div>
+      {!r && <p className="muted">Wgrywa mały plik testowy do Vercel Blob i od razu go usuwa. Pokaże, co jest nie tak, jeśli avatary albo muzyka się nie wgrywają.</p>}
+      {r && (
+        <div className={`adm-blob-res ${r.ok ? "ok" : "bad"}`}>
+          <strong>{r.ok ? (r.readable ? "Działa" : "Plik wgrany, ale nie da się go odczytać") : "Nie działa"}</strong>
+          <span className="muted">
+            {r.ms} ms{r.host ? `, ${r.host}` : ""}
+          </span>
+          {!r.ok && (
+            <>
+              <p className="mono">{r.code}: {r.message}</p>
+              {r.code && BLOB_FIX[r.code] && <p>{BLOB_FIX[r.code]}</p>}
+            </>
+          )}
+          {r.ok && r.host && !r.host.includes(".public.") && <p>{BLOB_FIX.private_store}</p>}
+          <ul className="adm-blob-env">
+            <li className={r.env.readWriteToken ? "y" : "n"}>BLOB_READ_WRITE_TOKEN{r.env.readWriteToken && !r.env.tokenLooksValid ? " (dziwny format)" : ""}</li>
+            <li className={r.env.blobStoreId ? "y" : "n"}>BLOB_STORE_ID</li>
+            <li className={r.env.oidc ? "y" : "n"}>VERCEL_OIDC_TOKEN</li>
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

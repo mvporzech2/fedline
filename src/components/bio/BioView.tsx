@@ -18,7 +18,8 @@ import { useTabTitle } from "./useTabTitle";
 import { activityImage, useLanyard, type LanyardData } from "./useLanyard";
 import GameCards from "./GameCards";
 import LinkIcons from "./LinkIcons";
-import { CrewSection, MusicSection, ScrollHint } from "./BioSections";
+import { AboutSection, CrewSection, MusicSection, ScrollHint } from "./BioSections";
+import { PAGE_MS, usePager } from "./usePager";
 import type { CrewCard } from "@/lib/crew-shared";
 
 export type BioViewData = {
@@ -75,13 +76,22 @@ export const ENTRY: Record<EntryAnimation, { hidden: TargetAndTransition; shown:
   },
 };
 
-export default function BioView({ data, mode, presence: presenceOverride }: { data: BioViewData; mode: Mode; presence?: LanyardData | null }) {
+export default function BioView({
+  data,
+  mode,
+  presence: presenceOverride,
+  startPage,
+}: {
+  data: BioViewData;
+  mode: Mode;
+  presence?: LanyardData | null;
+  /** preview only: open this screen ("about", "music", "crew") */
+  startPage?: string;
+}) {
   const { t, locale } = useI18n();
   const s = data.settings;
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const musicRef = useRef<HTMLElement>(null);
-  const crewRef = useRef<HTMLElement>(null);
   const lanyard = useLanyard(mode === "demo" ? null : data.user.id, s.discordPresence && mode !== "demo");
   const presence = presenceOverride !== undefined ? presenceOverride : s.discordPresence ? lanyard : null;
 
@@ -179,7 +189,19 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
   const reactive = s.audioReactive && s.tracks.length > 0 && mode !== "demo";
   const musicSection = s.tracks.length > 0 && s.showPlayer && mode !== "demo";
   const crewSection = !!data.crew && s.showCrew && mode !== "demo";
-  const goNext = () => (musicSection ? musicRef : crewRef).current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const aboutSection = mode !== "demo" && (s.aboutClock || s.aboutItems.some((x) => x.label || x.text));
+  const pages = [
+    { key: "main", label: t.bio.pages.profile },
+    ...(aboutSection ? [{ key: "about", label: s.aboutTitle || t.bio.about.defaultTitle }] : []),
+    ...(musicSection ? [{ key: "music", label: engine.current?.title || t.bio.music }] : []),
+    ...(crewSection ? [{ key: "crew", label: data.crew!.name }] : []),
+  ];
+  const pager = usePager({ count: pages.length, enabled: entered && mode !== "demo", stageRef: rootRef, keyboard: mode === "page" });
+  const pageOf = (k: string) => pages.findIndex((p) => p.key === k);
+  const startIndex = startPage ? pageOf(startPage) : -1;
+  useEffect(() => {
+    if (startIndex >= 0) pager.go(startIndex);
+  }, [startIndex]); // eslint-disable-line react-hooks/exhaustive-deps
   const entry = ENTRY[s.entryAnimation];
 
   const card = (
@@ -225,7 +247,7 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
               onClick={(e) => {
                 if (!crewSection) return;
                 e.preventDefault();
-                crewRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                pager.go(pageOf("crew"));
               }}
             >
               {data.crew.logoUrl ? (
@@ -301,53 +323,80 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
       <BgEffects effect={s.bgEffect} accent={s.accent} energy={reactive ? engine.energy : undefined} />
 
       <div className="bio-stage" ref={stageRef}>
-        <section className="bio-sec bio-sec-main">
-          {s.linksPosition !== "card" && mode !== "demo" && (
-            <LinkIcons links={s.links} position={s.linksPosition} color={s.linksColor} opacity={s.linksOpacity} mode={mode} show={entered} className="is-inline" />
-          )}
-          <motion.div className="bio-parallax" style={s.parallax ? { x: cx, y: cy } : undefined}>
-            <motion.div
-              key={mode === "preview" ? s.entryAnimation : "entry"}
-              className="bio-entry"
-              initial={entry.hidden}
-              animate={entered ? entry.shown : entry.hidden}
-            >
-              <motion.div className="bio-tilt" style={s.tilt ? { rotateX: rx, rotateY: ry } : undefined}>
-                {card}
+        <motion.div className="bio-pages" animate={{ y: `${-pager.index * 100}%` }} transition={{ duration: PAGE_MS / 1000, ease: [0.76, 0, 0.24, 1] }}>
+          <section className="bio-sec bio-sec-main" aria-hidden={pager.index !== 0 || undefined}>
+            {s.linksPosition !== "card" && mode !== "demo" && (
+              <LinkIcons links={s.links} position={s.linksPosition} color={s.linksColor} opacity={s.linksOpacity} mode={mode} show={entered} className="is-inline" />
+            )}
+            <motion.div className="bio-parallax" style={s.parallax ? { x: cx, y: cy } : undefined}>
+              <motion.div
+                key={mode === "preview" ? s.entryAnimation : "entry"}
+                className="bio-entry"
+                initial={entry.hidden}
+                animate={entered ? entry.shown : entry.hidden}
+              >
+                <motion.div className="bio-tilt" style={s.tilt ? { rotateX: rx, rotateY: ry } : undefined}>
+                  {card}
+                </motion.div>
               </motion.div>
             </motion.div>
-          </motion.div>
-          {(musicSection || crewSection) && (
-            <ScrollHint
-              show={entered}
-              onClick={goNext}
-              label={musicSection ? engine.current?.title || t.bio.music : data.crew!.name}
-            />
+            {pages.length > 1 && <ScrollHint show={entered && pager.index === 0} onClick={() => pager.go(1)} label={pages[1].label} />}
+          </section>
+
+          {aboutSection && (
+            <section className="bio-sec" aria-hidden={pager.index !== pageOf("about") || undefined}>
+              <AboutSection title={s.aboutTitle} items={s.aboutItems} clock={s.aboutClock} timezone={s.timezone} active={pager.index === pageOf("about")} />
+            </section>
           )}
-        </section>
 
-        {musicSection && (
-          <section className="bio-sec" ref={musicRef}>
-            <MusicSection
-              engine={engine}
-              tracks={s.tracks}
-              volume={volume}
-              onVolume={setVolume}
-              live={mode === "page"}
-              simulated={mode === "preview"}
-              root={stageRef}
-            >
-              {reactive && s.visualizer && <Visualizer freq={engine.freq} accent={s.accent} />}
-            </MusicSection>
-          </section>
-        )}
+          {musicSection && (
+            <section className="bio-sec" aria-hidden={pager.index !== pageOf("music") || undefined}>
+              <MusicSection
+                engine={engine}
+                tracks={s.tracks}
+                volume={volume}
+                onVolume={setVolume}
+                live={mode === "page"}
+                simulated={mode === "preview"}
+                active={pager.index === pageOf("music")}
+              >
+                {reactive && s.visualizer && <Visualizer freq={engine.freq} accent={s.accent} />}
+              </MusicSection>
+            </section>
+          )}
 
-        {crewSection && (
-          <section className="bio-sec" ref={crewRef}>
-            <CrewSection crew={data.crew!} root={stageRef} mode={mode} />
-          </section>
-        )}
+          {crewSection && (
+            <section className="bio-sec" aria-hidden={pager.index !== pageOf("crew") || undefined}>
+              <CrewSection crew={data.crew!} active={pager.index === pageOf("crew")} mode={mode} />
+            </section>
+          )}
+        </motion.div>
       </div>
+
+      {pages.length > 1 && (
+        <motion.nav
+          className={`bio-dots ${s.linksPosition === "right" ? "on-left" : ""}`}
+          aria-label={t.bio.pages.nav}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: entered ? 1 : 0 }}
+          transition={{ delay: 0.8 }}
+        >
+          {pages.map((p, i) => (
+            <button
+              key={p.key}
+              type="button"
+              className={pager.index === i ? "on" : ""}
+              onClick={() => pager.go(i)}
+              aria-label={p.label}
+              aria-current={pager.index === i ? "true" : undefined}
+              data-tip={p.label}
+              data-tip-pos={s.linksPosition === "right" ? "right" : "left"}
+            >
+              <i />
+            </button>
+          ))}
+        </motion.nav>
+      )}
 
       {s.linksPosition !== "card" && mode !== "demo" && (
         <LinkIcons links={s.links} position={s.linksPosition} color={s.linksColor} opacity={s.linksOpacity} mode={mode} show={entered} className="is-overlay" />

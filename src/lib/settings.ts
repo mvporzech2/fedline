@@ -31,6 +31,9 @@ export type ClickEffect = (typeof CLICK_EFFECTS)[number];
 export type EntryAnimation = (typeof ENTRY_ANIMATIONS)[number];
 
 export type Track = { url: string; title: string; coverUrl: string | null };
+export type AboutItem = { id: string; label: string; text: string };
+export const MAX_ABOUT = 8;
+export const ABOUT_LIMITS = { title: 40, label: 40, text: 400 };
 
 export const MAX_TRACKS = 5;
 export const MAX_QUOTES = 5;
@@ -93,6 +96,11 @@ export type BioSettings = {
   // crew & gaming
   showCrew: boolean;
   games: GameEntry[];
+
+  // second screen: "about me"
+  aboutTitle: string;
+  aboutItems: AboutItem[];
+  aboutClock: boolean;
 
   // links
   links: LinkEntry[];
@@ -171,6 +179,10 @@ export const DEFAULT_SETTINGS: BioSettings = {
 
   showCrew: true,
   games: [],
+
+  aboutTitle: "",
+  aboutItems: [],
+  aboutClock: false,
 
   links: [],
   linksPosition: "card",
@@ -420,6 +432,19 @@ export function resolveSettings(raw: Partial<BioSettings> | null | undefined, ba
 
     showCrew: bool(r.showCrew, d.showCrew),
     games: r.games === undefined ? d.games : sanitizeGames(r.games),
+
+    aboutTitle: line(r.aboutTitle, ABOUT_LIMITS.title, d.aboutTitle),
+    aboutItems: Array.isArray(r.aboutItems)
+      ? r.aboutItems
+          .filter((x): x is Record<string, unknown> => typeof x === "object" && x !== null)
+          .map((x) => ({
+            id: typeof x.id === "string" && /^[a-z0-9]{4,12}$/.test(x.id) ? x.id : Math.random().toString(36).slice(2, 10),
+            label: line(x.label, ABOUT_LIMITS.label, ""),
+            text: line(x.text, ABOUT_LIMITS.text, ""),
+          }))
+          .slice(0, MAX_ABOUT)
+      : d.aboutItems,
+    aboutClock: bool(r.aboutClock, d.aboutClock),
 
     links: r.links === undefined ? d.links : sanitizeLinks(r.links),
     linksPosition: pick(r.linksPosition, LINK_POSITIONS, d.linksPosition),

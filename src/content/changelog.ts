@@ -6,6 +6,26 @@ export type Release = { version: string; date: string; title: string; items: { t
 /** Newest first. Add a new entry at the top for every update (in all three languages). */
 const pl: Release[] = [
   {
+    version: "1.6.0",
+    date: "2026-12-09",
+    title: "Ekran „O mnie” i przewijanie ekranami",
+    items: [
+      { type: "new", text: "Nowy ekran „O mnie”: nagłówek, punkty z pogrubieniem i linkami oraz zegar z Twoją strefą czasową (Inne → O mnie)." },
+      { type: "new", text: "Profil przewija się ekranami: jedno przewinięcie, przesunięcie palcem albo strzałka przenosi na następny ekran." },
+      { type: "new", text: "Kropki nawigacji z boku profilu." },
+    ],
+  },
+  {
+    version: "1.5.1",
+    date: "2026-12-09",
+    title: "Poprawki wgrywania plików",
+    items: [
+      { type: "fixed", text: "Wgrywanie avatara, banera, muzyki i logo ekipy nie wisi już w nieskończoności: po 20 s bez postępu pokazuje błąd." },
+      { type: "fixed", text: "Jeśli bezpośrednie wgrywanie zawiedzie, plik do 4 MB idzie zapasową drogą przez serwer FedLine." },
+      { type: "fixed", text: "Przycisk „Anuluj” podczas wgrywania i konkretne komunikaty o błędach." },
+    ],
+  },
+  {
     version: "1.5.0",
     date: "2026-12-09",
     title: "Linki i przewijany profil",
@@ -83,6 +103,26 @@ const pl: Release[] = [
 
 const en: Release[] = [
   {
+    version: "1.6.0",
+    date: "2026-12-09",
+    title: "“About me” screen and screen-by-screen scrolling",
+    items: [
+      { type: "new", text: "New “About me” screen: a heading, points with bold text and links, and a clock in your time zone (More → About)." },
+      { type: "new", text: "Profiles scroll screen by screen: one scroll, swipe or arrow key moves to the next screen." },
+      { type: "new", text: "Navigation dots on the side of the profile." },
+    ],
+  },
+  {
+    version: "1.5.1",
+    date: "2026-12-09",
+    title: "File upload fixes",
+    items: [
+      { type: "fixed", text: "Avatar, banner, music and crew logo uploads no longer hang forever: after 20 s without progress you get an error." },
+      { type: "fixed", text: "If the direct upload fails, files up to 4 MB take a backup route through the FedLine server." },
+      { type: "fixed", text: "A Cancel button while uploading and clear error messages." },
+    ],
+  },
+  {
     version: "1.5.0",
     date: "2026-12-09",
     title: "Links and a scrolling profile",
@@ -151,6 +191,26 @@ const en: Release[] = [
 ];
 
 const uk: Release[] = [
+  {
+    version: "1.6.0",
+    date: "2026-12-09",
+    title: "Екран «Про мене» і прокручування екранами",
+    items: [
+      { type: "new", text: "Новий екран «Про мене»: заголовок, пункти з жирним текстом і посиланнями та годинник у твоєму часовому поясі (Інше → Про мене)." },
+      { type: "new", text: "Профіль прокручується екранами: одне прокручування, свайп або стрілка переносить на наступний екран." },
+      { type: "new", text: "Крапки навігації збоку профілю." },
+    ],
+  },
+  {
+    version: "1.5.1",
+    date: "2026-12-09",
+    title: "Виправлення завантаження файлів",
+    items: [
+      { type: "fixed", text: "Завантаження аватара, банера, музики і логотипу команди більше не зависає: після 20 с без прогресу показується помилка." },
+      { type: "fixed", text: "Якщо пряме завантаження не вдалося, файли до 4 МБ йдуть запасним шляхом через сервер FedLine." },
+      { type: "fixed", text: "Кнопка «Скасувати» під час завантаження і зрозумілі повідомлення про помилки." },
+    ],
+  },
   {
     version: "1.5.0",
     date: "2026-12-09",

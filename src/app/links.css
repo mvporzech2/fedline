@@ -3,32 +3,205 @@
    Panel: Links tab
    ===================================================================== */
 
-/* ---------- three screens ---------- */
+/* ---------- screens (paged: one scroll = one screen) ---------- */
 .bio-stage {
   display: block;
   padding: 0;
   perspective: none;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-x pinch-zoom;
 }
-.bio-stage::-webkit-scrollbar {
-  display: none;
+.bio-pages {
+  height: 100%;
+  will-change: transform;
 }
 .bio-sec {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 100%;
+  height: 100%;
   padding: 28px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y pinch-zoom;
+}
+.bio-sec::-webkit-scrollbar {
+  display: none;
 }
 .bio-sec-main {
   perspective: 1100px;
   padding-bottom: 72px;
 }
-.bio-sec:not(.bio-sec-main) {
-  min-height: 92%;
+
+/* page dots */
+.bio-dots {
+  position: absolute;
+  z-index: 6;
+  right: 18px;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bio-dots.on-left {
+  right: auto;
+  left: 18px;
+}
+.bio-dots button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+.bio-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--txt);
+  opacity: 0.35;
+  transition: height 0.4s var(--ease), opacity 0.3s, background 0.3s;
+}
+.bio-dots button:hover i {
+  opacity: 0.8;
+}
+.bio-dots button.on i {
+  height: 18px;
+  opacity: 1;
+  background: var(--accent);
+}
+@container (max-width: 640px) {
+  .bio-dots {
+    display: none;
+  }
+}
+
+/* ---------- about screen ---------- */
+.bio-about {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(580px, 100%);
+  font-family: var(--f-mono);
+}
+.bio-about h2 {
+  margin: 0 0 14px;
+  font-family: var(--f-mono);
+  font-size: clamp(20px, 5cqi, 27px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--txt);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+}
+.ab-card {
+  position: relative;
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.42);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.8);
+  color: var(--txt);
+}
+.ab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 16px 20px 16px 34px;
+  list-style: disc;
+  font-size: clamp(11.5px, 2.6cqi, 13px);
+  line-height: 1.75;
+}
+.ab-list li::marker {
+  color: var(--txt);
+}
+.ab-list strong {
+  font-weight: 700;
+}
+.ab-list a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--txt-rgb), 0.4);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s, color 0.2s;
+}
+.ab-list a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+.ab-clock {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.ab-face {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+.ab-face-ring {
+  fill: rgba(0, 0, 0, 0.25);
+  stroke: rgba(var(--txt-rgb), 0.75);
+  stroke-width: 1;
+}
+.ab-tick {
+  stroke: rgba(var(--txt-rgb), 0.55);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.ab-tick.big {
+  stroke: var(--txt);
+  stroke-width: 1.3;
+}
+.ab-hand {
+  stroke: var(--txt);
+  stroke-linecap: round;
+  transition: transform 0.3s cubic-bezier(0.4, 2.2, 0.6, 1);
+}
+.ab-hand.h {
+  stroke-width: 2;
+}
+.ab-hand.m {
+  stroke-width: 1.4;
+}
+.ab-hand.s {
+  stroke: var(--accent);
+  stroke-width: 0.8;
+  transition: none;
+}
+.ab-pin {
+  fill: var(--accent);
+}
+.ab-clock-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ab-clock-txt strong {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ab-clock-txt span {
+  font-size: 11.5px;
+  opacity: 0.75;
+}
+.ab-clock-txt small {
+  font-size: 10.5px;
+  opacity: 0.5;
+}
+.ab-city {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-style: normal;
+  font-size: 10.5px;
+  opacity: 0.6;
 }
 
 .bio-scroll-hint {
@@ -1114,4 +1287,68 @@
   .bio-scroll-hint svg {
     animation: none;
   }
+}
+
+/* ---------- panel: about editor ---------- */
+.ab-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.ab-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 8px 8px 4px;
+  border-radius: 14px;
+  background: var(--ink);
+  border: 1px solid var(--rule);
+}
+.ab-item .lk-grip {
+  margin-top: 4px;
+}
+.ab-item .lk-del {
+  margin-top: 4px;
+}
+.ab-item-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.ab-label {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  outline: none;
+  font-family: var(--f-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: border-color 0.2s;
+}
+.ab-label:focus {
+  border-color: var(--red);
+}
+.ab-item .text-input textarea {
+  min-height: 64px;
+  font-family: var(--f-mono);
+  font-size: 13px;
+}
+.ab-clock-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--ink);
+  border: 1px solid var(--rule);
+}
+.field > label .lk-count {
+  margin-left: 6px;
 }

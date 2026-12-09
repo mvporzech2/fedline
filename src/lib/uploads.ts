@@ -2,6 +2,9 @@ export type UploadKind = "background" | "audio" | "avatar" | "cursor" | "banner"
 
 const MB = 1024 * 1024;
 
+/** Largest file the backup upload (through our server) can take: Vercel functions accept ~4.5 MB bodies. */
+export const DIRECT_MAX = 4 * MB;
+
 export const UPLOAD_RULES: Record<UploadKind, { types: string[]; maxBytes: number; accept: string }> = {
   background: {
     types: ["image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/webm"],
