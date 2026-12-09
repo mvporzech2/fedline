@@ -3,7 +3,7 @@ import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "./schema";
 
 type DB = PostgresJsDatabase<typeof schema>;
-const g = globalThis as unknown as { __fedlineDb?: DB };
+const g = globalThis as unknown as { __fedlineDb?: DB; __fedlineSql?: postgres.Sql; __fedlineSchema?: Promise<void> };
 
 /**
  * Neon connection strings may contain options the `postgres` driver would forward to the
@@ -20,15 +20,79 @@ function cleanUrl(raw: string) {
   }
 }
 
-/** Lazily-created database client (so builds never need a live database). */
-export function db(): DB {
-  if (!g.__fedlineDb) {
+function client() {
+  if (!g.__fedlineSql) {
     const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
     if (!url) throw new Error("DATABASE_URL is not set");
-    const client = postgres(cleanUrl(url), { prepare: false, max: 3, idle_timeout: 20, connect_timeout: 15 });
-    g.__fedlineDb = drizzle(client, { schema });
+    g.__fedlineSql = postgres(cleanUrl(url), { prepare: false, max: 3, idle_timeout: 20, connect_timeout: 15, onnotice: () => {} });
   }
+  return g.__fedlineSql;
+}
+
+/** Lazily-created database client (so builds never need a live database). */
+export function db(): DB {
+  if (!g.__fedlineDb) g.__fedlineDb = drizzle(client(), { schema });
   return g.__fedlineDb;
+}
+
+/** Same statements as schema.sql. Every one is idempotent. */
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id text PRIMARY KEY,
+    username text NOT NULL,
+    global_name text,
+    avatar text,
+    locale text,
+    banner text,
+    premium_since timestamptz,
+    premium_payment_id text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    last_login_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS banner text`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_since timestamptz`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_payment_id text`,
+  `CREATE TABLE IF NOT EXISTS profiles (
+    id serial PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slug text NOT NULL,
+    settings jsonb NOT NULL DEFAULT '{}'::jsonb,
+    granted_badges text[] NOT NULL DEFAULT '{}',
+    view_count integer NOT NULL DEFAULT 0,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS profiles_slug_idx ON profiles (slug)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS profiles_user_idx ON profiles (user_id)`,
+  `CREATE TABLE IF NOT EXISTS views (
+    id serial PRIMARY KEY,
+    profile_id integer NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    day date NOT NULL,
+    visitor_hash text NOT NULL,
+    country text,
+    referrer text,
+    device text,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS views_unique_visit ON views (profile_id, day, visitor_hash)`,
+  `CREATE INDEX IF NOT EXISTS views_profile_day ON views (profile_id, day)`,
+];
+
+/**
+ * Creates/updates the tables in the database the app is actually connected to.
+ * Runs once per server instance; cheap no-op when everything exists.
+ */
+export function ensureSchema(): Promise<void> {
+  if (!g.__fedlineSchema) {
+    g.__fedlineSchema = (async () => {
+      const sql = client();
+      for (const stmt of SCHEMA) await sql.unsafe(stmt);
+    })().catch((e) => {
+      g.__fedlineSchema = undefined; // retry next time
+      throw e;
+    });
+  }
+  return g.__fedlineSchema;
 }
 
 export * from "./schema";

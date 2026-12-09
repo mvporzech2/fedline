@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { db, users } from "@/db";
+import { db, ensureSchema, users } from "@/db";
 import { appUrl } from "@/lib/discord";
 import { createSessionToken, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 
@@ -56,6 +56,7 @@ export async function GET(req: Request) {
   }
 
   try {
+    await ensureSchema();
     await db()
       .insert(users)
       .values({ id: me.id, username: me.username, globalName: me.global_name, avatar: me.avatar, banner: me.banner ?? null, locale: me.locale ?? null })

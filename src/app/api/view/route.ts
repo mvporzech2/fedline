@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq, sql } from "drizzle-orm";
-import { db, profiles, views } from "@/db";
+import { db, ensureSchema, profiles, views } from "@/db";
 
 async function sha256(s: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -15,6 +15,7 @@ export async function POST(req: Request) {
   const ua = req.headers.get("user-agent") ?? "";
   if (BOT.test(ua)) return NextResponse.json({ ok: true, counted: false });
 
+  await ensureSchema();
   const d = db();
   const [p] = await d.select({ id: profiles.id }).from(profiles).where(eq(profiles.slug, body.slug)).limit(1);
   if (!p) return NextResponse.json({ ok: false }, { status: 404 });
