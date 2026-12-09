@@ -8,13 +8,15 @@ import type { PublicUser } from "@/lib/data";
 import Logo from "@/components/ui/Logo";
 import { CountUp } from "@/components/panel/controls";
 
-export type AdminTab = "overview" | "pages" | "codes" | "log";
+export type AdminTab = "overview" | "pages" | "crews" | "codes" | "log";
+export type AdminCrewRow = { id: number; slug: string; name: string; tag: string; color: string; logoUrl: string | null; createdAt: string; ownerId: string; ownerName: string; members: number };
 const ease = [0.16, 1, 0.3, 1] as const;
 const PAGE_SIZE = 20;
 
 const TABS: { id: AdminTab; label: string; icon: string }[] = [
   { id: "overview", label: "Przegląd", icon: "M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm8 0h8v-9h-8v9Zm0-16v5h8V4h-8Z" },
   { id: "pages", label: "Strony", icon: "M4 4h16v4H4V4Zm0 6h16v4H4v-4Zm0 6h16v4H4v-4Z" },
+  { id: "crews", label: "Ekipy", icon: "M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z" },
   { id: "codes", label: "Kody Premium", icon: "M5 16 3 5l5.5 4L12 3l3.5 6L21 5l-2 11H5Zm0 2h14v3H5v-3Z" },
   { id: "log", label: "Dziennik", icon: "M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Zm-1 4v6l5 3 1-1.6-4-2.4V7h-2Z" },
 ];
@@ -34,6 +36,7 @@ const ACTION_LABELS: Record<string, string> = {
   disableCode: "Wyłączenie kodu",
   enableCode: "Włączenie kodu",
   deleteCode: "Usunięcie kodu",
+  deleteCrew: "Usunięcie ekipy",
 };
 
 const QUICK_REASONS = ["Treści NSFW", "Podszywanie się pod kogoś", "Spam lub oszustwo", "Obraźliwe treści", "Naruszenie praw autorskich"];
@@ -75,6 +78,7 @@ export default function AdminApp({
   stats,
   pages,
   codes,
+  crews,
   log,
   error,
   openId,
@@ -87,6 +91,7 @@ export default function AdminApp({
   stats: AdminStats | null;
   pages: { total: number; rows: AdminPageRow[] } | null;
   codes: AdminCode[] | null;
+  crews: AdminCrewRow[] | null;
   log: AdminLogRow[] | null;
   error: string | null;
   openId: number | null;
@@ -176,6 +181,7 @@ export default function AdminApp({
           )}
           {tab === "overview" && stats && <Overview stats={stats} onOpen={(slug) => go({ tab: "pages", q: slug, p: null })} />}
           {tab === "pages" && pages && <Pages data={pages} q={q} filter={filter} page={page} go={go} run={run} openId={openId} />}
+          {tab === "crews" && crews && <Crews rows={crews} q={q} go={go} run={run} />}
           {tab === "codes" && codes && <Codes codes={codes} run={run} />}
           {tab === "log" && log && <Log rows={log} />}
         </div>
@@ -713,6 +719,94 @@ function Codes({ codes, run }: { codes: AdminCode[]; run: Run }) {
 }
 
 /* ---------------- log ---------------- */
+function Crews({ rows, q, go, run }: { rows: AdminCrewRow[]; q: string; go: (p: Record<string, string | number | null>) => void; run: Run }) {
+  const [search, setSearch] = useState(q);
+  const [armed, setArmed] = useState<number | null>(null);
+  useEffect(() => {
+    if (armed === null) return;
+    const id = setTimeout(() => setArmed(null), 3500);
+    return () => clearTimeout(id);
+  }, [armed]);
+  return (
+    <div className="adm-pages">
+      <div className="adm-toolbar">
+        <form
+          className="adm-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            go({ q: search, p: null });
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" /></svg>
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Szukaj: adres, nazwa albo tag" aria-label="Szukaj" />
+          {q && (
+            <button type="button" className="link-btn" onClick={() => { setSearch(""); go({ q: null }); }}>
+              Wyczyść
+            </button>
+          )}
+        </form>
+        <span className="muted adm-count">
+          {rows.length.toLocaleString("pl-PL")} {pl(rows.length, "ekipa", "ekipy", "ekip")}
+        </span>
+      </div>
+      <div className="card adm-table-wrap">
+        <table className="adm-table">
+          <thead>
+            <tr>
+              <th>Ekipa</th>
+              <th>Adres</th>
+              <th>Lider</th>
+              <th>Członkowie</th>
+              <th>Założona</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="static">
+                <td>
+                  <span className="adm-crew">
+                    {r.logoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={r.logoUrl} alt="" />
+                    ) : (
+                      <i style={{ background: r.color }} />
+                    )}
+                    <b style={{ color: r.color }}>{r.tag}</b> {r.name}
+                  </span>
+                </td>
+                <td className="mono">
+                  <a href={`/e/${r.slug}`} target="_blank" rel="noopener">
+                    /e/{r.slug}
+                  </a>
+                </td>
+                <td>{r.ownerName}</td>
+                <td>{r.members}</td>
+                <td>{dt(r.createdAt)}</td>
+                <td>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${armed === r.id ? "btn-danger" : "btn-ghost"}`}
+                    onClick={() => {
+                      if (armed === r.id) {
+                        setArmed(null);
+                        run({ action: "deleteCrew", crewId: r.id }, `Ekipa ${r.name} usunięta`);
+                      } else setArmed(r.id);
+                    }}
+                  >
+                    {armed === r.id ? "Na pewno usunąć?" : "Usuń"}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!rows.length && <p className="adm-empty">{q ? "Nic nie znaleziono." : "Nikt jeszcze nie założył ekipy."}</p>}
+      </div>
+    </div>
+  );
+}
+
 function Log({ rows }: { rows: AdminLogRow[] }) {
   return (
     <div className="card adm-table-wrap">

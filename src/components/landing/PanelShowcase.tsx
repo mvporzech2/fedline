@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
+import { PLATFORM_MAP, visibleHex } from "@/lib/platforms";
 import { useI18n } from "@/lib/i18n/client";
 import BadgeIcon from "@/components/bio/BadgeIcon";
 import Reveal from "./Reveal";
@@ -194,14 +195,20 @@ function CustomizeMock() {
 
 function LinksMock() {
   const { t } = useI18n();
+  const shown = ["tiktok", "discord", "youtube", "instagram", "twitch", "spotify", "x", "steam", "github", "soundcloud", "kick", "telegram"];
   return (
     <div className="mock-links">
       <div className="mock-link-grid" aria-hidden>
-        {Array.from({ length: 6 }, (_, i) => (
-          <motion.span key={i} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.06, ease }} />
-        ))}
+        {shown.map((id, i) => {
+          const p = PLATFORM_MAP[id];
+          return (
+            <motion.span key={id} style={{ color: visibleHex(p.icon.hex) }} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04, ease }}>
+              <svg viewBox="0 0 24 24"><path d={p.icon.path} fill="currentColor" /></svg>
+            </motion.span>
+          );
+        })}
       </div>
-      <strong>{t.common.soon}</strong>
+      <strong>{t.landing.panelTabs.links.t}</strong>
       <p>{t.landing.panelTabs.links.b}</p>
     </div>
   );

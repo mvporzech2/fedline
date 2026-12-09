@@ -6,6 +6,32 @@ export type Release = { version: string; date: string; title: string; items: { t
 /** Newest first. Add a new entry at the top for every update (in all three languages). */
 const pl: Release[] = [
   {
+    version: "1.5.0",
+    date: "2026-12-09",
+    title: "Linki i przewijany profil",
+    items: [
+      { type: "new", text: "Zakładka Linki: ponad 50 serwisów z ich ikonami, okno dodawania na środku ekranu, przeciąganie kolejności." },
+      { type: "new", text: "Cztery pozycje ikon (w karcie, lewa krawędź, prawa krawędź, góra strony), trzy kolory i suwak widoczności." },
+      { type: "new", text: "Profil ma teraz trzy ekrany: karta, odtwarzacz z playlistą i karta ekipy." },
+      { type: "new", text: "Podpisy po najechaniu na odznaki, wyświetlenia, datę dołączenia i ikony linków." },
+      { type: "improved", text: "Odtwarzacz pokazuje okładkę, postęp utworu i całą playlistę z możliwością wyboru utworu." },
+    ],
+  },
+  {
+    version: "1.4.0",
+    date: "2026-12-09",
+    title: "Ekipy, Gaming i podgląd linku",
+    items: [
+      { type: "new", text: "Ekipy: wspólna strona pod fedline.pl/e/nazwa z logo, banerem, opisem i listą członków. Zakładanie z Premium, dołączanie za darmo." },
+      { type: "new", text: "Zaproszenia po nicku i link z zaproszeniem, role lidera i zastępcy, funkcje członków." },
+      { type: "new", text: "Tag ekipy pod nickiem na profilu każdego członka." },
+      { type: "new", text: "Inne → Gaming: FiveM, RedM, Minecraft, CS2, Rust i Garry's Mod z liczbą graczy na żywo i przyciskiem „Połącz”." },
+      { type: "new", text: "Karta postaci RP dla FiveM i RedM: imię, frakcja, ranga, status i historia." },
+      { type: "new", text: "Własny obrazek podglądu linku dla każdego profilu i ekipy na Discordzie, Messengerze i X." },
+      { type: "improved", text: "Ekran ładowania z logo przy wejściu na każdą stronę." },
+    ],
+  },
+  {
     version: "1.3.0",
     date: "2026-12-09",
     title: "Nowe logo, centrum pomocy i support",
@@ -57,6 +83,32 @@ const pl: Release[] = [
 
 const en: Release[] = [
   {
+    version: "1.5.0",
+    date: "2026-12-09",
+    title: "Links and a scrolling profile",
+    items: [
+      { type: "new", text: "Links tab: over 50 sites with their icons, an add window in the middle of the screen and drag-to-reorder." },
+      { type: "new", text: "Four icon positions (in the card, left edge, right edge, top of page), three colors and a visibility slider." },
+      { type: "new", text: "Profiles now have three screens: the card, the player with playlist and the crew card." },
+      { type: "new", text: "Hover labels on badges, views, join date and link icons." },
+      { type: "improved", text: "The player shows the cover, song progress and the whole playlist, and you can pick a song." },
+    ],
+  },
+  {
+    version: "1.4.0",
+    date: "2026-12-09",
+    title: "Crews, Gaming and link previews",
+    items: [
+      { type: "new", text: "Crews: a shared page at fedline.pl/e/name with a logo, banner, description and member list. Starting one needs Premium, joining is free." },
+      { type: "new", text: "Invites by nick and invite links, leader and deputy roles, member titles." },
+      { type: "new", text: "The crew tag shows under every member's name." },
+      { type: "new", text: "More → Gaming: FiveM, RedM, Minecraft, CS2, Rust and Garry's Mod with live player counts and a Connect button." },
+      { type: "new", text: "RP character card for FiveM and RedM: name, faction, rank, status and backstory." },
+      { type: "new", text: "Every profile and crew gets its own link preview image on Discord, Messenger and X." },
+      { type: "improved", text: "Loading screen with the logo on every page." },
+    ],
+  },
+  {
     version: "1.3.0", date: "2026-12-09", title: "New logo, help center and support",
     items: [
       { type: "new", text: "The new FedLine logo across the site, in the browser tab icon and in the middle of your QR code." },
@@ -99,6 +151,32 @@ const en: Release[] = [
 ];
 
 const uk: Release[] = [
+  {
+    version: "1.5.0",
+    date: "2026-12-09",
+    title: "Посилання і прокручуваний профіль",
+    items: [
+      { type: "new", text: "Вкладка «Посилання»: понад 50 сервісів з їхніми іконками, вікно додавання посередині екрана і перетягування порядку." },
+      { type: "new", text: "Чотири розташування іконок (у картці, лівий край, правий край, верх сторінки), три кольори і повзунок видимості." },
+      { type: "new", text: "Профіль тепер має три екрани: картка, плеєр із плейлистом і картка команди." },
+      { type: "new", text: "Підписи при наведенні на значки, перегляди, дату приєднання та іконки посилань." },
+      { type: "improved", text: "Плеєр показує обкладинку, прогрес треку і весь плейлист з вибором треку." },
+    ],
+  },
+  {
+    version: "1.4.0",
+    date: "2026-12-09",
+    title: "Команди, ігри та прев'ю посилань",
+    items: [
+      { type: "new", text: "Команди: спільна сторінка fedline.pl/e/назва з логотипом, банером, описом і списком учасників. Створення з Premium, приєднання безкоштовне." },
+      { type: "new", text: "Запрошення за ніком і посилання-запрошення, ролі лідера й заступника, ролі учасників." },
+      { type: "new", text: "Тег команди під ніком у профілі кожного учасника." },
+      { type: "new", text: "Інше → Ігри: FiveM, RedM, Minecraft, CS2, Rust і Garry's Mod з кількістю гравців наживо та кнопкою «Підключитися»." },
+      { type: "new", text: "Картка RP-персонажа для FiveM і RedM: ім'я, фракція, ранг, статус і історія." },
+      { type: "new", text: "Власне зображення прев'ю посилання для кожного профілю та команди в Discord, Messenger і X." },
+      { type: "improved", text: "Екран завантаження з логотипом на кожній сторінці." },
+    ],
+  },
   {
     version: "1.3.0", date: "2026-12-09", title: "Новий логотип, центр допомоги й підтримка",
     items: [

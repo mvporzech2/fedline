@@ -1,4 +1,4 @@
-export type UploadKind = "background" | "audio" | "avatar" | "cursor" | "banner" | "cover";
+export type UploadKind = "background" | "audio" | "avatar" | "cursor" | "banner" | "cover" | "crewLogo" | "crewBanner";
 
 const MB = 1024 * 1024;
 
@@ -26,6 +26,16 @@ export const UPLOAD_RULES: Record<UploadKind, { types: string[]; maxBytes: numbe
   cover: {
     types: ["image/jpeg", "image/png", "image/gif", "image/webp"],
     maxBytes: 2 * MB,
+    accept: "image/jpeg,image/png,image/gif,image/webp",
+  },
+  crewLogo: {
+    types: ["image/jpeg", "image/png", "image/gif", "image/webp"],
+    maxBytes: 3 * MB,
+    accept: "image/jpeg,image/png,image/gif,image/webp",
+  },
+  crewBanner: {
+    types: ["image/jpeg", "image/png", "image/gif", "image/webp"],
+    maxBytes: 8 * MB,
     accept: "image/jpeg,image/png,image/gif,image/webp",
   },
   cursor: {

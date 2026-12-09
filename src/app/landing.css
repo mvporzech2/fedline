@@ -817,10 +817,17 @@
   margin-bottom: 16px;
 }
 .mock-link-grid span {
+  display: grid;
+  place-items: center;
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1px dashed var(--rule-strong);
+  background: var(--ink);
+  border: 1px solid var(--rule);
+}
+.mock-link-grid svg {
+  width: 19px;
+  height: 19px;
 }
 .mock-links strong {
   font-family: var(--f-display);

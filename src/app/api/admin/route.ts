@@ -6,6 +6,7 @@ import { logAdmin, requireAdmin } from "@/lib/admin";
 import { generateCode, normalizeCode } from "@/lib/codes";
 import { normalizeSlug, validateSlugFormat } from "@/lib/slug";
 import { isAllowedAssetUrl, resolveSettings } from "@/lib/settings";
+import { deleteCrew } from "@/lib/crews";
 
 type Body = Record<string, unknown> & { action?: string };
 
@@ -29,6 +30,14 @@ export async function POST(req: Request) {
   const d = db();
 
   switch (b.action) {
+    case "deleteCrew": {
+      const id = Number(b.crewId);
+      if (!Number.isInteger(id)) return err("missing", 404);
+      const c = await deleteCrew(id);
+      if (!c) return err("missing", 404);
+      await logAdmin(admin.id, "deleteCrew", c.slug, { name: c.name, owner: c.ownerId });
+      return NextResponse.json({ ok: true });
+    }
     case "suspend": {
       const p = await getProfile(b.profileId);
       if (!p) return err("missing", 404);

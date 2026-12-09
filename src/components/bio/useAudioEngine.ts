@@ -38,8 +38,10 @@ export function useAudioEngine({
   const freq = useRef<Uint8Array | null>(null);
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
+  const [progress, setProgress] = useState(0);
   const [corsFailed, setCorsFailed] = useState(false);
   const ctxRef = useRef<{ ctx: AudioContext; analyser: AnalyserNode } | null>(null);
+  const wasPlaying = useRef(false);
 
   const key = tracks.map((t) => t.url).join("|");
   const order = useMemo(() => (playMode === "shuffle" ? shuffled(tracks.length) : tracks.map((_, i) => i)), [key, playMode]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -89,6 +91,27 @@ export function useAudioEngine({
     else a.pause();
   }, [play]);
 
+  /** jump to a track by its index in the playlist */
+  const select = useCallback(
+    (i: number) => {
+      const p = order.indexOf(i);
+      if (p < 0) return;
+      if (p === pos) return play();
+      setPos(p);
+      setProgress(0);
+      // start playing the chosen track
+      wasPlaying.current = true;
+      setPlaying(true);
+    },
+    [order, pos, play],
+  );
+
+  const seek = useCallback((f: number) => {
+    const a = audioRef.current;
+    if (!a || !Number.isFinite(a.duration)) return;
+    a.currentTime = Math.max(0, Math.min(1, f)) * a.duration;
+  }, []);
+
   const go = useCallback(
     (d: 1 | -1) => {
       if (tracks.length < 2) return;
@@ -98,7 +121,6 @@ export function useAudioEngine({
   );
 
   // keep playing after switching tracks
-  const wasPlaying = useRef(false);
   wasPlaying.current = playing;
   useEffect(() => {
     const a = audioRef.current;
@@ -158,11 +180,15 @@ export function useAudioEngine({
         onPlay: () => setPlaying(true),
         onPause: () => setPlaying(false),
         onEnded: () => go(1),
+        onTimeUpdate: (e: { currentTarget: HTMLAudioElement }) => {
+          const a = e.currentTarget;
+          if (Number.isFinite(a.duration) && a.duration > 0) setProgress(a.currentTime / a.duration);
+        },
         onError: () => {
           if (useAnalyser && !ctxRef.current) setCorsFailed(true);
         },
       }
     : null;
 
-  return { audioProps, current, index, playing, play, toggle, next: () => go(1), prev: () => go(-1), energy, freq, count: tracks.length };
+  return { audioProps, current, index, playing, play, toggle, select, seek, progress, next: () => go(1), prev: () => go(-1), energy, freq, count: tracks.length };
 }

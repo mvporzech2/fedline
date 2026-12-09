@@ -6,6 +6,7 @@ import { applyPremium, resolveSettings, type BioSettings } from "./settings";
 import { computeBadges, type BadgeId } from "./badges";
 import { discordAvatarUrl, discordBannerUrl } from "./discord";
 import { isAdminId } from "./admins";
+import type { CrewCard } from "./crew-shared";
 
 export type PublicUser = {
   id: string;
@@ -72,13 +73,14 @@ export type BioData = {
   badges: BadgeId[];
   viewCount: number;
   createdAt: string;
+  crew: CrewCard | null;
 };
 
 /**
  * @param raw keep premium-only options even without Premium (used by the panel editor so
  * people can try them in the live preview). The public page always strips them.
  */
-export function buildBioData(profile: Profile, user: User, opts: { raw?: boolean } = {}): BioData {
+export function buildBioData(profile: Profile, user: User, opts: { raw?: boolean; crew?: CrewCard | null } = {}): BioData {
   const premium = !!user.premiumSince;
   const stored = resolveSettings(profile.settings);
   const settings = opts.raw ? stored : applyPremium(stored, premium);
@@ -97,6 +99,7 @@ export function buildBioData(profile: Profile, user: User, opts: { raw?: boolean
     }),
     viewCount: profile.viewCount,
     createdAt: profile.createdAt.toISOString(),
+    crew: opts.crew ?? null,
   };
 }
 

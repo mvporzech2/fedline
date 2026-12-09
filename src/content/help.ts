@@ -10,6 +10,9 @@ const ICON = {
   discord: "M20 4.6A17 17 0 0 0 15.7 3l-.5 1a15.6 15.6 0 0 0-6.4 0l-.5-1A17 17 0 0 0 4 4.6C1.3 8.6.6 12.5 1 16.4a17 17 0 0 0 5.2 2.6l1.1-1.8c-.6-.2-1.2-.5-1.7-.8l.4-.3a12 12 0 0 0 12 0l.4.3-1.7.8 1.1 1.8a17 17 0 0 0 5.2-2.6c.5-4.5-.8-8.4-3-11.8ZM8.5 14c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z",
   premium: "M5 16 3 5l5.5 4L12 3l3.5 6L21 5l-2 11H5Zm0 2h14v3H5v-3Z",
   account: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z",
+  links: "M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0Zm-3.9 5.3a4 4 0 0 1 0-5.7l2.1-2.1 1.4 1.4-2.1 2.1a2 2 0 1 0 2.8 2.8l2.1-2.1 1.4 1.4-2.1 2.1a4 4 0 0 1-5.6 0Zm8.5-5.6-1.4-1.4 2.1-2.1a2 2 0 1 0-2.8-2.8l-2.1 2.1-1.4-1.4 2.1-2.1a4 4 0 1 1 5.6 5.6l-2.1 2.1Z",
+  crew: "M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z",
+  gaming: "M7 7h10a5 5 0 0 1 0 10c-1.4 0-2.2-.7-3-1.5h-4C9.2 16.3 8.4 17 7 17A5 5 0 0 1 7 7Zm0 3v1.2H5.8v1.6H7V14h1.6v-1.2h1.2v-1.6H8.6V10H7Zm9 .5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm1.5 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z",
   problems: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v7h-2V7Zm0 9h2v2h-2v-2Z",
 };
 
@@ -87,6 +90,99 @@ const pl: HelpCategory[] = [
         "• Jeśli masz ustawiony status „Niewidoczny”, Discord nie udostępnia aktywności.",
         "• Aktywności muszą być włączone w Discord → Ustawienia → Prywatność aktywności.",
         "Status odświeża się co 20 sekund.",
+      ] },
+    ],
+  },
+  {
+    id: "links", t: "Linki", d: "Ikony serwisów i ich wygląd", icon: ICON.links,
+    articles: [
+      { id: "links-add", t: "Dodawanie linków", body: [
+        "W zakładce Linki kliknij ikonę serwisu (ponad 50 do wyboru: TikTok, Discord, YouTube, Spotify, Steam i inne). Na środku ekranu otworzy się okno.",
+        "Wpisz nazwę użytkownika albo wklej cały link. Od razu pokażemy, dokąd poprowadzi ikona. Link musi pasować do serwisu, np. dla TikToka tylko tiktok.com.",
+        "Możesz mieć do 20 linków. Kolejność zmienisz, przeciągając za uchwyt po lewej. Kliknij link na liście, żeby go zmienić albo usunąć.",
+      ] },
+      { id: "links-copy", t: "Discord, Epic, PlayStation i Riot", body: [
+        "Te serwisy nie mają publicznych stron profilu. Wpisz swoją nazwę (np. Nick#1234 dla Battle.net), a kliknięcie ikony skopiuje ją do schowka odwiedzającego.",
+        "Przy Discordzie możesz też wkleić link z zaproszeniem na serwer albo swoje ID. Wtedy ikona otworzy serwer albo profil.",
+      ] },
+      { id: "links-look", t: "Gdzie są ikony i jak wyglądają", body: [
+        "Pod listą linków wybierzesz pozycję ikon:",
+        "• W karcie: rząd ikon pod opisem.",
+        "• Lewa albo prawa krawędź: pionowy pasek przy krawędzi ekranu.",
+        "• Góra strony: poziomy pasek na samej górze.",
+        "Na telefonach ikony z krawędzi i z góry pokazują się nad kartą, żeby nie zasłaniały profilu.",
+        "Kolor ikon: kolory marek, kolor akcentu albo białe. Suwak „Widoczność ikon” przyciemnia je, a po najechaniu zapalają się w pełni.",
+      ] },
+      { id: "page-screens", t: "Muzyka i ekipa niżej na stronie", body: [
+        "Profil ma do trzech ekranów. Na pierwszym jest karta. Po przewinięciu w dół jest odtwarzacz z utworem, okładką i playlistą, a na końcu karta Twojej ekipy.",
+        "Na dole pierwszego ekranu pokazujemy strzałkę z tytułem utworu, która przewija do odtwarzacza. Kliknięcie tagu ekipy pod nickiem przewija do karty ekipy.",
+        "Po najechaniu na odznaki, wyświetlenia, datę dołączenia czy ikony linków pojawia się podpis, np. „Zweryfikowany” albo „Wyświetlenia profilu”.",
+      ] },
+    ],
+  },
+  {
+    id: "crew", t: "Ekipy", d: "Zakładanie, zaproszenia i role", icon: ICON.crew,
+    articles: [
+      { id: "crew-what", t: "Czym jest ekipa", body: [
+        "Ekipa to wspólna strona dla Twojej paczki znajomych, klanu albo frakcji z serwera. Ma adres fedline.pl/e/nazwa, logo, baner, opis, kolor i listę członków.",
+        "Każdy członek ma pod nickiem na swoim profilu tag ekipy, który prowadzi na stronę ekipy. Można go ukryć w Ekipa → Na Twoim profilu.",
+        "Jedno konto może być naraz tylko w jednej ekipie. Ekipa mieści do 50 osób.",
+      ] },
+      { id: "crew-create", t: "Jak założyć ekipę", body: [
+        "Załóż ją w panelu w zakładce Ekipa. Do założenia potrzebne jest Premium, dołączyć może każdy.",
+        "• Nazwa: 2–32 znaki.",
+        "• Tag: 2–5 liter lub cyfr, np. FED. Pokazuje się na profilach członków.",
+        "• Adres: 2–16 znaków (a–z, 0–9, myślnik, podkreślnik). Sprawdzamy na bieżąco, czy jest wolny.",
+        "Logo, baner, opis, kolor i link do serwera Discord ustawisz po założeniu w sekcji „Wygląd ekipy”.",
+      ] },
+      { id: "crew-invite", t: "Zapraszanie ludzi", body: [
+        "Są dwa sposoby:",
+        "• Zaproszenie po nicku: wpisz końcówkę linku FedLine danej osoby (np. dla fedline.pl/nyx wpisz nyx). Zaproszenie pojawi się w jej panelu w zakładce Ekipa.",
+        "• Link z zaproszeniem: skopiuj go i wyślij, np. na Discordzie. Każdy, kto go otworzy i zaloguje się przez Discorda, może od razu dołączyć.",
+        "Link możesz w każdej chwili wyłączyć albo utworzyć nowy. Stary przestaje wtedy działać.",
+      ] },
+      { id: "crew-roles", t: "Role: lider, zastępca, członek", body: [
+        "• Lider: może wszystko, także zmienić adres ekipy, przekazać lidera i usunąć ekipę.",
+        "• Zastępca: zaprasza ludzi, zarządza linkiem, edytuje wygląd ekipy, wyrzuca zwykłych członków i nadaje im funkcje.",
+        "• Członek: jest na liście i ma tag na profilu.",
+        "Funkcja to krótki podpis pod nickiem na stronie ekipy, np. „Kierowca”. Wpisz ją w polu obok członka.",
+      ] },
+      { id: "crew-leave", t: "Opuszczanie i usuwanie ekipy", body: [
+        "Członek i zastępca mogą opuścić ekipę w zakładce Ekipa na dole strony.",
+        "Lider nie może po prostu wyjść. Najpierw przekazuje lidera innej osobie (menu ⋮ przy członku) albo usuwa ekipę.",
+        "Usunięcie ekipy kasuje jej stronę, listę członków, zaproszenia i wgrane obrazki. Tego nie da się cofnąć.",
+      ] },
+    ],
+  },
+  {
+    id: "gaming", t: "Gaming", d: "Serwery, liczba graczy i postać RP", icon: ICON.gaming,
+    articles: [
+      { id: "gaming-add", t: "Dodawanie gry", body: [
+        "Wejdź w Inne → Gaming, wybierz grę i wpisz adres serwera. Na profilu możesz mieć do 3 gier.",
+        "Obsługujemy FiveM, RedM, Minecraft (Java), Counter-Strike 2, Rust i Garry's Mod.",
+        "Przy każdej grze możesz ustawić własną nazwę serwera. Gdy pole jest puste, pokazujemy nazwę, którą podaje sam serwer.",
+      ] },
+      { id: "gaming-address", t: "Jaki adres wpisać", body: [
+        "• FiveM i RedM: kod z cfx.re/join (np. cfx.re/join/abc123) albo IP z portem, np. 51.38.1.2:30120. Możesz wkleić całe „connect …” z konsoli F8.",
+        "• Minecraft: IP albo domena serwera. Port dopisz tylko, gdy jest inny niż 25565.",
+        "• CS2, Rust i Garry's Mod: IP z portem zapytań serwera.",
+        "Przycisk „Sprawdź” od razu łączy się z serwerem i pokazuje, czy odpowiada.",
+      ] },
+      { id: "gaming-players", t: "Liczba graczy na żywo", body: [
+        "Gdy włączysz „Pokazuj liczbę graczy na żywo”, na profilu pojawi się licznik i pasek zapełnienia serwera. Odświeżamy go co minutę.",
+        "Przycisk „Połącz” otwiera grę i łączy z serwerem (FiveM, RedM i gry na Steamie). Przy Minecrafcie przycisk kopiuje IP.",
+        "Jeśli serwer jest wyłączony albo nie odpowiada na zapytania, pokażemy „Serwer offline”.",
+        "Ze względów bezpieczeństwa nie łączymy się z adresami w sieciach prywatnych (np. 192.168.x.x, 10.x.x.x). Podaj publiczny adres serwera.",
+      ] },
+      { id: "gaming-character", t: "Postać RP", body: [
+        "Przy FiveM i RedM możesz opisać swoją postać: imię i nazwisko, frakcję albo pracę, rangę, status i krótką historię.",
+        "Status to kolorowa plakietka na karcie postaci: Obywatel, Na służbie, Poszukiwany, W areszcie, W szpitalu albo Zaginiony.",
+        "Wszystkie pola są opcjonalne. Pusta postać nie pokazuje się na profilu.",
+      ] },
+      { id: "share-preview", t: "Podgląd linku na Discordzie", body: [
+        "Gdy ktoś wklei Twój link na Discordzie, Messengerze czy X, pokaże się obrazek z Twoim avatarem, nickiem, tłem, odznakami i tagiem ekipy. Strony ekip mają własny obrazek z logo i członkami.",
+        "Kolor paska w osadzeniu na Discordzie to kolor akcentu Twojej strony.",
+        "Discord zapamiętuje podgląd na jakiś czas. Jeśli po zmianach widzisz stary obrazek, dopisz do linku np. ?v=2.",
       ] },
     ],
   },
@@ -245,6 +341,99 @@ const en: HelpCategory[] = [
     ],
   },
   {
+    id: "links", t: "Links", d: "Site icons and how they look", icon: ICON.links,
+    articles: [
+      { id: "links-add", t: "Adding links", body: [
+        "In the Links tab click a site's icon (over 50 to choose from: TikTok, Discord, YouTube, Spotify, Steam and more). A window opens in the middle of the screen.",
+        "Type your username or paste the whole link. We show right away where the icon will lead. The link has to match the site, e.g. only tiktok.com for TikTok.",
+        "You can have up to 20 links. Drag the handle on the left to reorder them. Click a link in the list to change or remove it.",
+      ] },
+      { id: "links-copy", t: "Discord, Epic, PlayStation and Riot", body: [
+        "These sites have no public profile pages. Type your name (e.g. Nick#1234 for Battle.net) and clicking the icon copies it for the visitor.",
+        "For Discord you can also paste a server invite link or your user ID. The icon then opens the server or your profile.",
+      ] },
+      { id: "links-look", t: "Where the icons sit and how they look", body: [
+        "Below your links, pick where the icons go:",
+        "• In the card: a row under your description.",
+        "• Left or right edge: a vertical bar at the edge of the screen.",
+        "• Top of page: a horizontal bar at the very top.",
+        "On phones, edge and top icons show above the card so they don't cover your profile.",
+        "Icon color: brand colors, your accent color or white. The “Icon visibility” slider dims them; they light up fully on hover.",
+      ] },
+      { id: "page-screens", t: "Music and crew further down", body: [
+        "Your page has up to three screens. The first shows your card. Scroll down for the player with the song, cover and playlist, and at the end your crew's card.",
+        "An arrow with the song title at the bottom of the first screen scrolls to the player. Clicking the crew tag under your name scrolls to the crew card.",
+        "Hovering badges, views, join date or link icons shows a label, e.g. “Verified” or “Profile views”.",
+      ] },
+    ],
+  },
+  {
+    id: "crew", t: "Crews", d: "Starting, invitations and roles", icon: ICON.crew,
+    articles: [
+      { id: "crew-what", t: "What a crew is", body: [
+        "A crew is a shared page for your friends, clan or server faction. It lives at fedline.pl/e/name and has a logo, banner, description, color and member list.",
+        "Every member shows the crew tag under their name, linking to the crew page. Hide it in Crew → On your profile.",
+        "An account can be in one crew at a time. A crew holds up to 50 people.",
+      ] },
+      { id: "crew-create", t: "How to start a crew", body: [
+        "Start one in the panel's Crew tab. Starting a crew needs Premium; anyone can join.",
+        "• Name: 2–32 characters.",
+        "• Tag: 2–5 letters or digits, e.g. FED. Shown on members' profiles.",
+        "• Address: 2–16 characters (a–z, 0–9, dash, underscore). We check live whether it's free.",
+        "Set the logo, banner, description, color and Discord link afterwards in “Crew look”.",
+      ] },
+      { id: "crew-invite", t: "Inviting people", body: [
+        "There are two ways:",
+        "• Invite by nick: type the ending of their FedLine link (for fedline.pl/nyx type nyx). The invitation shows up in their panel's Crew tab.",
+        "• Invite link: copy it and share it, e.g. on Discord. Anyone who opens it and logs in with Discord can join right away.",
+        "You can turn the link off or create a new one at any time. The old link stops working.",
+      ] },
+      { id: "crew-roles", t: "Roles: leader, deputy, member", body: [
+        "• Leader: can do everything, including changing the crew address, handing over leadership and deleting the crew.",
+        "• Deputy: invites people, manages the link, edits the crew look, removes regular members and sets their titles.",
+        "• Member: listed on the crew page with the tag on their profile.",
+        "A title is a short label under the name on the crew page, e.g. “Driver”. Type it in the field next to the member.",
+      ] },
+      { id: "crew-leave", t: "Leaving or deleting a crew", body: [
+        "Members and deputies can leave at the bottom of the Crew tab.",
+        "The leader can't just leave. Hand over leadership first (⋮ menu next to a member) or delete the crew.",
+        "Deleting a crew removes its page, members, invitations and uploaded images. This can't be undone.",
+      ] },
+    ],
+  },
+  {
+    id: "gaming", t: "Gaming", d: "Servers, player counts and RP characters", icon: ICON.gaming,
+    articles: [
+      { id: "gaming-add", t: "Adding a game", body: [
+        "Go to More → Gaming, pick a game and type the server address. Your profile can show up to 3 games.",
+        "Supported: FiveM, RedM, Minecraft (Java), Counter-Strike 2, Rust and Garry's Mod.",
+        "Each game can have its own server name. When it's empty, we show the name the server reports.",
+      ] },
+      { id: "gaming-address", t: "Which address to type", body: [
+        "• FiveM and RedM: a cfx.re/join code (e.g. cfx.re/join/abc123) or IP with port, e.g. 51.38.1.2:30120. You can paste the whole “connect …” from the F8 console.",
+        "• Minecraft: the server IP or domain. Add the port only if it isn't 25565.",
+        "• CS2, Rust and Garry's Mod: IP with the server's query port.",
+        "The “Check” button contacts the server right away and tells you if it answers.",
+      ] },
+      { id: "gaming-players", t: "Live player count", body: [
+        "With “Show live player count” on, your profile shows a counter and how full the server is. It refreshes every minute.",
+        "The “Connect” button opens the game and joins the server (FiveM, RedM and Steam games). For Minecraft it copies the IP.",
+        "If the server is off or doesn't answer queries, we show “Server offline”.",
+        "For security we never contact private network addresses (e.g. 192.168.x.x, 10.x.x.x). Use the server's public address.",
+      ] },
+      { id: "gaming-character", t: "RP character", body: [
+        "For FiveM and RedM you can describe your character: name, faction or job, rank, status and a short backstory.",
+        "Status is a colored label on the character card: Citizen, On duty, Wanted, In jail, In hospital or Missing.",
+        "Every field is optional. An empty character isn't shown.",
+      ] },
+      { id: "share-preview", t: "Link preview on Discord", body: [
+        "When someone pastes your link on Discord, Messenger or X, it shows an image with your avatar, name, background, badges and crew tag. Crew pages get their own image with the logo and members.",
+        "The color bar in Discord embeds is your page's accent color.",
+        "Discord caches previews for a while. If you still see the old image after changes, add something like ?v=2 to the link.",
+      ] },
+    ],
+  },
+  {
     id: "premium", t: "Premium", d: "What you get, payment and codes", icon: ICON.premium,
     articles: [
       { id: "what", t: "What Premium includes", body: [
@@ -395,6 +584,99 @@ const uk: HelpCategory[] = [
         "• Статус «Невидимий» приховує активність.",
         "• Активність має бути увімкнена в Discord → Налаштування → Приватність активності.",
         "Статус оновлюється кожні 20 секунд.",
+      ] },
+    ],
+  },
+  {
+    id: "links", t: "Посилання", d: "Іконки сервісів і їхній вигляд", icon: ICON.links,
+    articles: [
+      { id: "links-add", t: "Додавання посилань", body: [
+        "На вкладці «Посилання» натисни іконку сервісу (понад 50: TikTok, Discord, YouTube, Spotify, Steam та інші). Посередині екрана відкриється вікно.",
+        "Введи ім'я користувача або встав повне посилання. Ми одразу покажемо, куди вестиме іконка. Посилання має відповідати сервісу, напр. для TikTok лише tiktok.com.",
+        "Можна мати до 20 посилань. Порядок змінюєш, перетягуючи за ручку зліва. Натисни посилання у списку, щоб змінити або видалити його.",
+      ] },
+      { id: "links-copy", t: "Discord, Epic, PlayStation і Riot", body: [
+        "Ці сервіси не мають публічних сторінок профілю. Введи своє ім'я (напр. Nick#1234 для Battle.net), і натискання іконки скопіює його відвідувачу.",
+        "Для Discord можна також вставити посилання-запрошення на сервер або свій ID. Тоді іконка відкриє сервер або профіль.",
+      ] },
+      { id: "links-look", t: "Де стоять іконки і як виглядають", body: [
+        "Під списком посилань обери розташування іконок:",
+        "• У картці: ряд іконок під описом.",
+        "• Лівий або правий край: вертикальна смуга біля краю екрана.",
+        "• Верх сторінки: горизонтальна смуга на самому верху.",
+        "На телефонах іконки з країв і згори показуються над карткою, щоб не закривати профіль.",
+        "Колір іконок: кольори брендів, акцентний колір або білі. Повзунок «Видимість іконок» приглушує їх, а при наведенні вони світяться повністю.",
+      ] },
+      { id: "page-screens", t: "Музика і команда нижче на сторінці", body: [
+        "Профіль має до трьох екранів. На першому картка. Прокрути вниз, щоб побачити плеєр із треком, обкладинкою і плейлистом, а в кінці картку твоєї команди.",
+        "Стрілка з назвою треку внизу першого екрана прокручує до плеєра. Натискання тегу команди під ніком прокручує до картки команди.",
+        "При наведенні на значки, перегляди, дату приєднання чи іконки посилань з'являється підпис, напр. «Верифікований» або «Перегляди профілю».",
+      ] },
+    ],
+  },
+  {
+    id: "crew", t: "Команди", d: "Створення, запрошення і ролі", icon: ICON.crew,
+    articles: [
+      { id: "crew-what", t: "Що таке команда", body: [
+        "Команда – це спільна сторінка для твоїх друзів, клану чи фракції з сервера. Вона має адресу fedline.pl/e/назва, логотип, банер, опис, колір і список учасників.",
+        "Кожен учасник має під ніком у профілі тег команди, що веде на її сторінку. Сховати його можна в Команда → У твоєму профілі.",
+        "Один акаунт може бути лише в одній команді. У команді до 50 людей.",
+      ] },
+      { id: "crew-create", t: "Як створити команду", body: [
+        "Створи її в панелі на вкладці Команда. Для створення потрібен Premium, приєднатися може кожен.",
+        "• Назва: 2–32 символи.",
+        "• Тег: 2–5 літер або цифр, напр. FED. Видно в профілях учасників.",
+        "• Адреса: 2–16 символів (a–z, 0–9, дефіс, підкреслення). Перевіряємо наживо, чи вона вільна.",
+        "Логотип, банер, опис, колір і посилання на Discord налаштуєш потім у розділі «Вигляд команди».",
+      ] },
+      { id: "crew-invite", t: "Запрошення людей", body: [
+        "Є два способи:",
+        "• Запрошення за ніком: введи закінчення посилання FedLine людини (для fedline.pl/nyx введи nyx). Запрошення з'явиться в її панелі на вкладці Команда.",
+        "• Посилання-запрошення: скопіюй і надішли, напр. у Discord. Кожен, хто відкриє його й увійде через Discord, одразу приєднається.",
+        "Посилання можна будь-коли вимкнути або створити нове. Старе тоді перестає працювати.",
+      ] },
+      { id: "crew-roles", t: "Ролі: лідер, заступник, учасник", body: [
+        "• Лідер: може все, зокрема змінити адресу, передати лідерство й видалити команду.",
+        "• Заступник: запрошує людей, керує посиланням, змінює вигляд команди, вилучає звичайних учасників і задає їм ролі.",
+        "• Учасник: у списку команди і з тегом у профілі.",
+        "Роль – це короткий підпис під ніком на сторінці команди, напр. «Водій». Введи її в полі біля учасника.",
+      ] },
+      { id: "crew-leave", t: "Вихід і видалення команди", body: [
+        "Учасники й заступники можуть вийти внизу вкладки Команда.",
+        "Лідер не може просто вийти. Спершу передай лідерство (меню ⋮ біля учасника) або видали команду.",
+        "Видалення команди стирає її сторінку, учасників, запрошення та завантажені зображення. Це не можна скасувати.",
+      ] },
+    ],
+  },
+  {
+    id: "gaming", t: "Ігри", d: "Сервери, кількість гравців і RP-персонаж", icon: ICON.gaming,
+    articles: [
+      { id: "gaming-add", t: "Додавання гри", body: [
+        "Відкрий Інше → Ігри, обери гру і введи адресу сервера. У профілі може бути до 3 ігор.",
+        "Підтримуємо FiveM, RedM, Minecraft (Java), Counter-Strike 2, Rust і Garry's Mod.",
+        "Для кожної гри можна задати свою назву сервера. Якщо поле порожнє, показуємо назву, яку повідомляє сервер.",
+      ] },
+      { id: "gaming-address", t: "Яку адресу вводити", body: [
+        "• FiveM і RedM: код cfx.re/join (напр. cfx.re/join/abc123) або IP з портом, напр. 51.38.1.2:30120. Можна вставити весь «connect …» з консолі F8.",
+        "• Minecraft: IP або домен сервера. Порт додай лише якщо він не 25565.",
+        "• CS2, Rust і Garry's Mod: IP з портом запитів сервера.",
+        "Кнопка «Перевірити» одразу звертається до сервера і показує, чи він відповідає.",
+      ] },
+      { id: "gaming-players", t: "Кількість гравців наживо", body: [
+        "Якщо ввімкнути «Показувати кількість гравців наживо», у профілі з'явиться лічильник і заповненість сервера. Оновлюємо щохвилини.",
+        "Кнопка «Підключитися» відкриває гру і з'єднує з сервером (FiveM, RedM та ігри Steam). Для Minecraft вона копіює IP.",
+        "Якщо сервер вимкнений або не відповідає на запити, покажемо «Сервер офлайн».",
+        "З міркувань безпеки ми не звертаємося до адрес приватних мереж (напр. 192.168.x.x, 10.x.x.x). Вкажи публічну адресу сервера.",
+      ] },
+      { id: "gaming-character", t: "RP-персонаж", body: [
+        "Для FiveM і RedM можна описати персонажа: ім'я та прізвище, фракцію чи роботу, ранг, статус і коротку історію.",
+        "Статус – кольорова мітка на картці персонажа: Громадянин, На службі, У розшуку, Під арештом, У лікарні або Зниклий.",
+        "Усі поля необов'язкові. Порожній персонаж не показується.",
+      ] },
+      { id: "share-preview", t: "Прев'ю посилання в Discord", body: [
+        "Коли хтось вставить твоє посилання в Discord, Messenger чи X, з'явиться зображення з твоїм аватаром, ніком, фоном, значками і тегом команди. Сторінки команд мають власне зображення з логотипом і учасниками.",
+        "Кольорова смужка в Discord – це акцентний колір твоєї сторінки.",
+        "Discord якийсь час пам'ятає прев'ю. Якщо після змін видно старе зображення, додай до посилання, напр., ?v=2.",
       ] },
     ],
   },

@@ -1,6 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { getProfileBySlug, buildBioData } from "@/lib/data";
+import { getCrewCardForUser } from "@/lib/crews";
+import { resolveSettings, type BioSettings } from "@/lib/settings";
+
+const resolveAccent = (raw: Partial<BioSettings>) => resolveSettings(raw).accent;
 import { normalizeSlug, validateSlugFormat } from "@/lib/slug";
 import { getDict } from "@/lib/i18n/server";
 import BioView from "@/components/bio/BioView";
@@ -11,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
-async function load(raw: string) {
+const load = cache(async (raw: string) => {
   const slug = normalizeSlug(decodeURIComponent(raw));
   if (!validateSlugFormat(slug).ok) return { slug, row: null };
   try {
@@ -20,6 +25,11 @@ async function load(raw: string) {
     console.error(e);
     return { slug, row: null };
   }
+});
+
+export async function generateViewport({ params }: Props): Promise<Viewport> {
+  const { row } = await load((await params).slug);
+  return { themeColor: row && !row.profile.suspendedAt ? resolveAccent(row.profile.settings) : "#000000" };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -27,13 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!row || row.profile.suspendedAt) return { title: `fedline.pl/${slug}`, robots: { index: false } };
   const data = buildBioData(row.profile, row.user);
   const name = data.settings.displayName || data.user.name;
-  const image = data.settings.avatarUrl || data.user.avatar;
+  const description = data.settings.description.replace(/\s+/g, " ").slice(0, 160) || `fedline.pl/${slug}`;
+  // the preview image itself comes from ./opengraph-image.tsx
   return {
     title: name,
-    description: data.settings.description || `fedline.pl/${slug}`,
-    openGraph: { title: name, description: data.settings.description || undefined, images: [{ url: image }] },
-    twitter: { card: "summary", title: name, images: [image] },
-    other: { "theme-color": data.settings.accent },
+    description,
+    openGraph: { title: `${name} · fedline.pl/${slug}`, description, url: `/${slug}`, siteName: "FedLine", type: "profile" },
+    twitter: { card: "summary_large_image", title: name, description },
   };
 }
 
@@ -60,5 +70,6 @@ export default async function BioPage({ params }: Props) {
       </main>
     );
   }
-  return <BioView data={buildBioData(row.profile, row.user)} mode="page" />;
+  const crew = await getCrewCardForUser(row.user.id).catch(() => null);
+  return <BioView data={buildBioData(row.profile, row.user, { crew })} mode="page" />;
 }

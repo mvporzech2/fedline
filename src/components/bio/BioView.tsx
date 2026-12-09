@@ -16,6 +16,10 @@ import Visualizer from "./Visualizer";
 import { useAudioEngine } from "./useAudioEngine";
 import { useTabTitle } from "./useTabTitle";
 import { activityImage, useLanyard, type LanyardData } from "./useLanyard";
+import GameCards from "./GameCards";
+import LinkIcons from "./LinkIcons";
+import { CrewSection, MusicSection, ScrollHint } from "./BioSections";
+import type { CrewCard } from "@/lib/crew-shared";
 
 export type BioViewData = {
   slug: string;
@@ -24,6 +28,7 @@ export type BioViewData = {
   badges: BadgeId[];
   viewCount: number;
   createdAt: string;
+  crew?: CrewCard | null;
 };
 
 type Mode = "page" | "preview" | "demo";
@@ -74,6 +79,9 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
   const { t, locale } = useI18n();
   const s = data.settings;
   const rootRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const musicRef = useRef<HTMLElement>(null);
+  const crewRef = useRef<HTMLElement>(null);
   const lanyard = useLanyard(mode === "demo" ? null : data.user.id, s.discordPresence && mode !== "demo");
   const presence = presenceOverride !== undefined ? presenceOverride : s.discordPresence ? lanyard : null;
 
@@ -169,6 +177,9 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
     ...(gradientName ? { backgroundImage: `linear-gradient(90deg, ${s.nameColors.join(", ")})` } : {}),
   } as CSSProperties;
   const reactive = s.audioReactive && s.tracks.length > 0 && mode !== "demo";
+  const musicSection = s.tracks.length > 0 && s.showPlayer && mode !== "demo";
+  const crewSection = !!data.crew && s.showCrew && mode !== "demo";
+  const goNext = () => (musicSection ? musicRef : crewRef).current?.scrollIntoView({ behavior: "smooth", block: "center" });
   const entry = ENTRY[s.entryAnimation];
 
   const card = (
@@ -181,7 +192,7 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
       )}
       <div className="bio-head">
         <AvatarFrame src={avatar} frame={s.avatarFrame} shape={s.avatarShape}>
-          {status && <span className={`bio-status st-${status}`} title={t.bio.status[status]} />}
+          {status && <span className={`bio-status st-${status}`} data-tip={t.bio.status[status]} />}
         </AvatarFrame>
         <div className="bio-id">
           <NameText
@@ -194,11 +205,38 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
           {shownBadges.length > 0 && (
             <ul className="bio-badges">
               {shownBadges.map((b, i) => (
-                <motion.li key={b} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.06 }}>
-                  <BadgeIcon id={b} title={t.panel.badges.names[b]} />
+                <motion.li key={b} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.06 }} data-tip={t.panel.badges.names[b]} tabIndex={0}>
+                  <BadgeIcon id={b} />
                 </motion.li>
               ))}
             </ul>
+          )}
+          {data.crew && s.showCrew && (
+            <motion.a
+              className="bio-crew"
+              href={`/e/${data.crew.slug}`}
+              target={mode === "page" ? undefined : "_blank"}
+              rel="noopener"
+              style={{ "--crew": data.crew.color, "--crew-rgb": hexToRgb(data.crew.color) } as CSSProperties}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35 }}
+              data-tip={t.bio.tips.crew}
+              onClick={(e) => {
+                if (!crewSection) return;
+                e.preventDefault();
+                crewRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+            >
+              {data.crew.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={data.crew.logoUrl} alt="" />
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z" /></svg>
+              )}
+              <b>{data.crew.tag}</b>
+              <span>{data.crew.name}</span>
+            </motion.a>
           )}
         </div>
       </div>
@@ -207,22 +245,24 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
         <p className="bio-desc">{s.typewriterDescription && entered ? <Typewriter text={s.description} speed={35} /> : s.description}</p>
       )}
 
+      {s.linksPosition === "card" && <LinkIcons links={s.links} position="card" color={s.linksColor} opacity={s.linksOpacity} mode={mode} show={entered} />}
+
       {(s.location || s.showViews || s.showJoinDate) && (
         <div className="bio-meta">
           {s.location && (
-            <span>
+            <span data-tip={t.bio.tips.location}>
               <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>
               {s.location}
             </span>
           )}
           {s.showViews && (
-            <span>
+            <span data-tip={t.bio.tips.views}>
               <svg viewBox="0 0 24 24" aria-hidden><path d="M12 5C6.5 5 2.7 9.6 1.5 12c1.2 2.4 5 7 10.5 7s9.3-4.6 10.5-7C21.3 9.6 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" /></svg>
               {data.viewCount.toLocaleString(locale)} {t.bio.views}
             </span>
           )}
           {s.showJoinDate && (
-            <span>
+            <span data-tip={t.bio.tips.joined}>
               <svg viewBox="0 0 24 24" aria-hidden><path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 7h14v10H5V9Z" /></svg>
               {t.bio.joined} {joined}
             </span>
@@ -231,6 +271,7 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
       )}
 
       {presence && <Presence p={presence} labels={t.bio} />}
+      {s.games.length > 0 && <GameCards games={s.games} slug={data.slug} mode={mode} />}
       {mode !== "demo" && <Widgets s={s} />}
     </div>
   );
@@ -259,75 +300,63 @@ export default function BioView({ data, mode, presence: presenceOverride }: { da
       <div className="bio-dim" style={{ opacity: s.bgDim / 100 }} />
       <BgEffects effect={s.bgEffect} accent={s.accent} energy={reactive ? engine.energy : undefined} />
 
-      <div className="bio-stage">
-        <motion.div className="bio-parallax" style={s.parallax ? { x: cx, y: cy } : undefined}>
-          <motion.div
-            key={mode === "preview" ? s.entryAnimation : "entry"}
-            className="bio-entry"
-            initial={entry.hidden}
-            animate={entered ? entry.shown : entry.hidden}
-          >
-            <motion.div className="bio-tilt" style={s.tilt ? { rotateX: rx, rotateY: ry } : undefined}>
-              {card}
+      <div className="bio-stage" ref={stageRef}>
+        <section className="bio-sec bio-sec-main">
+          {s.linksPosition !== "card" && mode !== "demo" && (
+            <LinkIcons links={s.links} position={s.linksPosition} color={s.linksColor} opacity={s.linksOpacity} mode={mode} show={entered} className="is-inline" />
+          )}
+          <motion.div className="bio-parallax" style={s.parallax ? { x: cx, y: cy } : undefined}>
+            <motion.div
+              key={mode === "preview" ? s.entryAnimation : "entry"}
+              className="bio-entry"
+              initial={entry.hidden}
+              animate={entered ? entry.shown : entry.hidden}
+            >
+              <motion.div className="bio-tilt" style={s.tilt ? { rotateX: rx, rotateY: ry } : undefined}>
+                {card}
+              </motion.div>
             </motion.div>
           </motion.div>
-        </motion.div>
-        {reactive && s.visualizer && (
-          <motion.div className="bio-viz-wrap" initial={{ opacity: 0 }} animate={{ opacity: entered && (engine.playing || mode === "preview") ? 1 : 0 }} transition={{ duration: 0.6 }}>
-            <Visualizer freq={engine.freq} accent={s.accent} />
-          </motion.div>
+          {(musicSection || crewSection) && (
+            <ScrollHint
+              show={entered}
+              onClick={goNext}
+              label={musicSection ? engine.current?.title || t.bio.music : data.crew!.name}
+            />
+          )}
+        </section>
+
+        {musicSection && (
+          <section className="bio-sec" ref={musicRef}>
+            <MusicSection
+              engine={engine}
+              tracks={s.tracks}
+              volume={volume}
+              onVolume={setVolume}
+              live={mode === "page"}
+              simulated={mode === "preview"}
+              root={stageRef}
+            >
+              {reactive && s.visualizer && <Visualizer freq={engine.freq} accent={s.accent} />}
+            </MusicSection>
+          </section>
+        )}
+
+        {crewSection && (
+          <section className="bio-sec" ref={crewRef}>
+            <CrewSection crew={data.crew!} root={stageRef} mode={mode} />
+          </section>
         )}
       </div>
+
+      {s.linksPosition !== "card" && mode !== "demo" && (
+        <LinkIcons links={s.links} position={s.linksPosition} color={s.linksColor} opacity={s.linksOpacity} mode={mode} show={entered} className="is-overlay" />
+      )}
 
       {mode !== "demo" && <CursorFX trail={s.cursorTrail} click={s.clickEffect} accent={s.accent} rootRef={rootRef} />}
 
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       {mode === "page" && engine.audioProps && <audio {...engine.audioProps} />}
-
-      {s.tracks.length > 0 && s.showPlayer && mode !== "demo" && (
-        <motion.div
-          className="bio-player"
-          initial={{ opacity: 0, y: 20 }}
-          animate={entered ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ delay: 0.5, duration: 0.6, ease }}
-        >
-          {engine.current?.coverUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="bio-cover" src={engine.current.coverUrl} alt="" />
-          )}
-          {engine.count > 1 && (
-            <button type="button" onClick={engine.prev} aria-label="Previous" className="bio-skip" disabled={mode !== "page"}>
-              <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM9.5 12 19 5v14z" /></svg>
-            </button>
-          )}
-          <button type="button" onClick={engine.toggle} aria-label={engine.playing ? "Pause" : "Play"} className="bio-play" disabled={mode !== "page"}>
-            {engine.playing ? (
-              <svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
-            ) : (
-              <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg>
-            )}
-          </button>
-          {engine.count > 1 && (
-            <button type="button" onClick={engine.next} aria-label="Next" className="bio-skip" disabled={mode !== "page"}>
-              <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM14.5 12 5 19V5z" /></svg>
-            </button>
-          )}
-          <span className={`bio-bars ${engine.playing || mode === "preview" ? "on" : ""}`} aria-hidden>
-            <i /><i /><i /><i />
-          </span>
-          <AnimatePresence mode="wait">
-            <motion.span key={engine.index} className="bio-track" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
-              {engine.current?.title || "♪"}
-            </motion.span>
-          </AnimatePresence>
-          <input
-            type="range" min={0} max={100} value={volume}
-            onChange={(e) => setVolume(Number(e.target.value))}
-            aria-label="Volume" className="bio-vol"
-            style={{ "--v": `${volume}%` } as CSSProperties}
-          />
-        </motion.div>
-      )}
 
       {mode === "page" && (
         <a className="bio-made" href="/" target="_blank" rel="noopener">

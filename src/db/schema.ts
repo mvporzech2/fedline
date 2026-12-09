@@ -85,6 +85,62 @@ export const adminLog = pgTable("admin_log", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const crews = pgTable(
+  "crews",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    tag: text("tag").notNull(),
+    description: text("description").notNull().default(""),
+    logoUrl: text("logo_url"),
+    bannerUrl: text("banner_url"),
+    color: text("color").notNull().default("#ff2340"),
+    discordInvite: text("discord_invite").notNull().default(""),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    inviteCode: text("invite_code"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("crews_slug_idx").on(t.slug), uniqueIndex("crews_invite_idx").on(t.inviteCode)],
+);
+
+export const crewMembers = pgTable(
+  "crew_members",
+  {
+    crewId: integer("crew_id")
+      .notNull()
+      .references(() => crews.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role").$type<"owner" | "officer" | "member">().notNull().default("member"),
+    title: text("title").notNull().default(""),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  // one crew per account
+  (t) => [uniqueIndex("crew_members_user_idx").on(t.userId), index("crew_members_crew_idx").on(t.crewId)],
+);
+
+export const crewInvites = pgTable(
+  "crew_invites",
+  {
+    crewId: integer("crew_id")
+      .notNull()
+      .references(() => crews.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    invitedBy: text("invited_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.crewId, t.userId] }), index("crew_invites_user_idx").on(t.userId)],
+);
+
+export type Crew = typeof crews.$inferSelect;
+export type CrewMember = typeof crewMembers.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type PremiumCode = typeof premiumCodes.$inferSelect;
 export type AdminLogEntry = typeof adminLog.$inferSelect;

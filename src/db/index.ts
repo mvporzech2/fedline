@@ -103,6 +103,40 @@ const SCHEMA = [
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
   `CREATE INDEX IF NOT EXISTS admin_log_created ON admin_log (created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS crews (
+    id serial PRIMARY KEY,
+    slug text NOT NULL,
+    name text NOT NULL,
+    tag text NOT NULL,
+    description text NOT NULL DEFAULT '',
+    logo_url text,
+    banner_url text,
+    color text NOT NULL DEFAULT '#ff2340',
+    discord_invite text NOT NULL DEFAULT '',
+    owner_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    invite_code text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS crews_slug_idx ON crews (slug)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS crews_invite_idx ON crews (invite_code)`,
+  `CREATE TABLE IF NOT EXISTS crew_members (
+    crew_id integer NOT NULL REFERENCES crews(id) ON DELETE CASCADE,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role text NOT NULL DEFAULT 'member',
+    title text NOT NULL DEFAULT '',
+    joined_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS crew_members_user_idx ON crew_members (user_id)`,
+  `CREATE INDEX IF NOT EXISTS crew_members_crew_idx ON crew_members (crew_id)`,
+  `CREATE TABLE IF NOT EXISTS crew_invites (
+    crew_id integer NOT NULL REFERENCES crews(id) ON DELETE CASCADE,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    invited_by text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (crew_id, user_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS crew_invites_user_idx ON crew_invites (user_id)`,
 ];
 
 /**
@@ -118,15 +152,16 @@ export function ensureSchema(): Promise<void> {
         select
           (select count(*)::int from information_schema.tables
             where table_schema = current_schema()
-              and table_name in ('users','profiles','views','premium_codes','code_redemptions','admin_log')) as tabs,
+              and table_name in ('users','profiles','views','premium_codes','code_redemptions','admin_log','crews','crew_members','crew_invites')) as tabs,
           (select count(*)::int from information_schema.columns
             where table_schema = current_schema()
               and (table_name, column_name) in (('users','banner'),('users','premium_since'),('users','premium_payment_id'),
                                                 ('profiles','suspended_at'),('profiles','suspended_reason'))) as cols,
           (select count(*)::int from pg_indexes
             where schemaname = current_schema()
-              and indexname in ('profiles_slug_idx','profiles_user_idx','views_unique_visit','views_profile_day','admin_log_created')) as idx`;
-      if (state && state.tabs === 6 && state.cols === 5 && state.idx === 5) return;
+              and indexname in ('profiles_slug_idx','profiles_user_idx','views_unique_visit','views_profile_day','admin_log_created',
+                                'crews_slug_idx','crews_invite_idx','crew_members_user_idx','crew_members_crew_idx','crew_invites_user_idx')) as idx`;
+      if (state && state.tabs === 9 && state.cols === 5 && state.idx === 10) return;
       console.log("[db] creating/updating tables", state);
       // never wait forever for a table lock
       await sql.begin(async (tx) => {

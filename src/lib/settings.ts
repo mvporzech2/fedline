@@ -1,3 +1,6 @@
+import { sanitizeGames, type GameEntry } from "./games";
+import { LINK_COLORS, LINK_POSITIONS, sanitizeLinks, type LinkColor, type LinkEntry, type LinkPosition } from "./platforms";
+
 export const BG_EFFECTS = ["none", "embers", "particles", "snow", "rain", "stars", "matrix"] as const;
 export const NAME_EFFECTS = ["none", "glow", "glitch", "rainbow", "shine", "typewriter", "sparkle"] as const;
 export const LAYOUTS = ["card", "minimal", "split", "stack"] as const;
@@ -87,6 +90,16 @@ export type BioSettings = {
   tabAnimation: TabAnimation;
   tabAvatar: boolean;
 
+  // crew & gaming
+  showCrew: boolean;
+  games: GameEntry[];
+
+  // links
+  links: LinkEntry[];
+  linksPosition: LinkPosition;
+  linksColor: LinkColor;
+  linksOpacity: number; // 20-100 %
+
   // ---- premium ----
   avatarShape: AvatarShape;
   avatarFrame: AvatarFrame;
@@ -155,6 +168,14 @@ export const DEFAULT_SETTINGS: BioSettings = {
   tabTitle: "",
   tabAnimation: "none",
   tabAvatar: true,
+
+  showCrew: true,
+  games: [],
+
+  links: [],
+  linksPosition: "card",
+  linksColor: "brand",
+  linksOpacity: 100,
 
   avatarShape: "circle",
   avatarFrame: "none",
@@ -252,6 +273,7 @@ export const THEME_KEYS = [
   "accent", "text", "cardColor", "cardOpacity", "pageColor", "layout", "align", "font",
   "cardRadius", "cardBlur", "tilt", "glowBorder", "audioReactive", "visualizer",
   "avatarShape", "avatarFrame", "cursorTrail", "clickEffect", "entryAnimation", "parallax",
+  "linksPosition", "linksColor", "linksOpacity",
 ] as const satisfies readonly (keyof BioSettings)[];
 
 const THEME_PREFIX = "FLT1.";
@@ -395,6 +417,14 @@ export function resolveSettings(raw: Partial<BioSettings> | null | undefined, ba
     tabTitle: line(r.tabTitle, 50, d.tabTitle),
     tabAnimation: pick(r.tabAnimation, TAB_ANIMATIONS, d.tabAnimation),
     tabAvatar: bool(r.tabAvatar, d.tabAvatar),
+
+    showCrew: bool(r.showCrew, d.showCrew),
+    games: r.games === undefined ? d.games : sanitizeGames(r.games),
+
+    links: r.links === undefined ? d.links : sanitizeLinks(r.links),
+    linksPosition: pick(r.linksPosition, LINK_POSITIONS, d.linksPosition),
+    linksColor: pick(r.linksColor, LINK_COLORS, d.linksColor),
+    linksOpacity: clamp(r.linksOpacity, 20, 100, d.linksOpacity),
 
     avatarShape: pick(r.avatarShape, AVATAR_SHAPES, d.avatarShape),
     avatarFrame: pick(r.avatarFrame, AVATAR_FRAMES, d.avatarFrame),

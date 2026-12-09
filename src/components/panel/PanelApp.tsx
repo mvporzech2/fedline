@@ -14,29 +14,40 @@ import SettingsTab from "./SettingsTab";
 import Customize from "./Customize";
 import PremiumTab from "./PremiumTab";
 import { CROWN } from "./PremiumGate";
+import CrewTab from "./CrewTab";
+import GamingTab from "./GamingTab";
+import LinksTab from "./LinksTab";
+import type { CrewPanelState } from "@/lib/crew-shared";
 
-export type MainTab = "account" | "customize" | "links" | "premium";
+export type MainTab = "account" | "customize" | "links" | "crew" | "other" | "premium";
 export type SubTab = "overview" | "analytics" | "badges" | "settings";
+export type OtherTab = "gaming";
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
 const SUBS: SubTab[] = ["overview", "analytics", "badges", "settings"];
+const OTHER_SUBS: OtherTab[] = ["gaming"];
+const TABS: MainTab[] = ["account", "customize", "links", "crew", "other", "premium"];
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const NAV_ICON: Record<MainTab, string> = {
   account: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z",
   customize: "M19.4 3.6a2 2 0 0 1 0 2.8L11 14.8 9.2 13l8.4-8.4a2 2 0 0 1 1.8-1Zm-11.6 11c1.4 0 2.6 1.2 2.6 2.6C10.4 19.8 8.3 21 5 21c1-1 1-2.3 1-3.6 0-1.6.8-2.8 1.8-2.8Z",
   premium: CROWN,
+  crew: "M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm-2.5 7a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm5 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM12 17c-1.7 0-4.4-.7-4.5-2.2.5-.8 1.6-1.3 2.9-1.3.6 0 1.1.1 1.6.3.5-.2 1-.3 1.6-.3 1.3 0 2.4.5 2.9 1.3-.1 1.5-2.8 2.2-4.5 2.2Z",
+  other: "M5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z",
   links: "M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0Zm-3.9 5.3a4 4 0 0 1 0-5.7l2.1-2.1 1.4 1.4-2.1 2.1a2 2 0 1 0 2.8 2.8l2.1-2.1 1.4 1.4-2.1 2.1a4 4 0 0 1-5.6 0Zm8.5-5.6-1.4-1.4 2.1-2.1a2 2 0 1 0-2.8-2.8l-2.1 2.1-1.4-1.4 2.1-2.1a4 4 0 1 1 5.6 5.6l-2.1 2.1Z",
 };
 
 export default function PanelApp({
   initialBio,
+  initialCrew,
   user,
   analytics,
   allBadges,
   premiumResult,
 }: {
   initialBio: BioData;
+  initialCrew: CrewPanelState;
   user: PublicUser;
   analytics: Analytics;
   allBadges: BadgeId[];
@@ -46,6 +57,8 @@ export default function PanelApp({
   const [tab, setTab] = useState<MainTab>(premiumResult ? "premium" : "account");
   const [notice, setNotice] = useState(premiumResult);
   const [sub, setSub] = useState<SubTab>("overview");
+  const [other, setOther] = useState<OtherTab>("gaming");
+  const [crew, setCrew] = useState<CrewPanelState>(initialCrew);
   const [settings, setSettings] = useState<BioSettings>(initialBio.settings);
   const [slug, setSlug] = useState(initialBio.slug);
   const [save, setSave] = useState<SaveState>("idle");
@@ -61,12 +74,20 @@ export default function PanelApp({
       history.replaceState(null, "", "/panel#premium");
       return;
     }
-    const h = window.location.hash.slice(1);
-    if (h === "customize" || h === "links" || h === "premium") setTab(h);
-    else if ((SUBS as string[]).includes(h)) {
-      setTab("account");
-      setSub(h as SubTab);
-    }
+    const apply = () => {
+      const h = window.location.hash.slice(1);
+      if (h === "customize" || h === "links" || h === "premium" || h === "crew") setTab(h);
+      else if ((OTHER_SUBS as string[]).includes(h)) {
+        setTab("other");
+        setOther(h as OtherTab);
+      } else if ((SUBS as string[]).includes(h)) {
+        setTab("account");
+        setSub(h as SubTab);
+      }
+    };
+    apply();
+    window.addEventListener("hashchange", apply);
+    return () => window.removeEventListener("hashchange", apply);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!notice) return;
@@ -74,9 +95,9 @@ export default function PanelApp({
     return () => clearTimeout(id);
   }, [notice]);
   useEffect(() => {
-    const h = tab === "account" ? sub : tab;
+    const h = tab === "account" ? sub : tab === "other" ? other : tab;
     history.replaceState(null, "", `#${h}`);
-  }, [tab, sub]);
+  }, [tab, sub, other]);
 
   const flush = useCallback(async () => {
     if (!dirty.current) return;
@@ -132,8 +153,25 @@ export default function PanelApp({
     window.location.href = "/";
   };
 
-  const bio: BioData = { ...initialBio, slug, settings };
-  const title = tab === "account" ? t.panel.nav[sub] : t.panel.nav[tab];
+  const bio: BioData = {
+    ...initialBio,
+    slug,
+    settings,
+    crew: crew.crew
+      ? {
+          slug: crew.crew.slug,
+          name: crew.crew.name,
+          tag: crew.crew.tag,
+          color: crew.crew.color,
+          logoUrl: crew.crew.logoUrl,
+          description: crew.crew.description,
+          memberCount: crew.members.length,
+          members: crew.members.slice(0, 8).map((m) => ({ name: m.name, avatar: m.avatar })),
+        }
+      : null,
+  };
+  const title = tab === "account" ? t.panel.nav[sub] : tab === "other" ? t.panel.nav[other] : t.panel.nav[tab];
+  const pendingInvites = crew.myInvites.length;
 
   return (
     <div className="panel">
@@ -142,14 +180,15 @@ export default function PanelApp({
           <Logo />
         </div>
         <nav className="p-nav" aria-label="Panel">
-          {(["account", "customize", "links", "premium"] as MainTab[]).map((k) => (
+          {TABS.map((k) => (
             <div key={k} className="p-nav-group">
               <button type="button" className={`p-nav-item ${tab === k ? "on" : ""} ${k === "premium" ? "is-premium" : ""}`} onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined}>
                 {tab === k && <motion.span layoutId="p-nav-pill" className="p-nav-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
                 <svg viewBox="0 0 24 24" aria-hidden><path d={NAV_ICON[k]} /></svg>
                 <span>{t.panel.nav[k]}</span>
-                {k === "links" && <em className="soon">{t.common.soon}</em>}
+                {k === "links" && settings.links.length > 0 && <em className="soon">{settings.links.length}</em>}
                 {k === "premium" && user.premium && <em className="soon owned">✓</em>}
+                {k === "crew" && pendingInvites > 0 && <em className="soon count">{pendingInvites}</em>}
               </button>
               <AnimatePresence initial={false}>
                 {k === "account" && tab === "account" && (
@@ -157,6 +196,16 @@ export default function PanelApp({
                     {SUBS.map((s) => (
                       <button key={s} type="button" className={sub === s ? "on" : ""} onClick={() => setSub(s)}>
                         {sub === s && <motion.i layoutId="p-sub-dot" className="p-sub-dot" transition={{ type: "spring", stiffness: 500, damping: 34 }} />}
+                        {t.panel.nav[s]}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+                {k === "other" && tab === "other" && (
+                  <motion.div className="p-subnav" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease }}>
+                    {OTHER_SUBS.map((s) => (
+                      <button key={s} type="button" className={other === s ? "on" : ""} onClick={() => setOther(s)}>
+                        {other === s && <motion.i layoutId="p-sub-dot-other" className="p-sub-dot" transition={{ type: "spring", stiffness: 500, damping: 34 }} />}
                         {t.panel.nav[s]}
                       </button>
                     ))}
@@ -246,7 +295,7 @@ export default function PanelApp({
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={tab === "account" ? sub : tab}
+            key={tab === "account" ? sub : tab === "other" ? other : tab}
             className="p-content"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -271,20 +320,12 @@ export default function PanelApp({
             )}
             {tab === "account" && sub === "settings" && <SettingsTab slug={slug} onSlug={setSlug} user={user} onLogout={logout} />}
             {tab === "customize" && <Customize bio={bio} update={update} premium={user.premium} onUpgrade={() => setTab("premium")} />}
+            {tab === "crew" && <CrewTab state={crew} onState={setCrew} user={user} settings={settings} update={update} onUpgrade={() => setTab("premium")} />}
+            {tab === "other" && other === "gaming" && <GamingTab bio={bio} update={update} />}
             {tab === "premium" && (
               <PremiumTab user={user} avatar={settings.avatarUrl || user.avatar} accent={settings.accent} name={settings.displayName || user.name} onCustomize={() => setTab("customize")} />
             )}
-            {tab === "links" && (
-              <div className="links-empty">
-                <div className="links-ghost" aria-hidden>
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <motion.span key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.07, ease }} />
-                  ))}
-                </div>
-                <h2>{t.panel.links.title}</h2>
-                <p>{t.panel.links.body}</p>
-              </div>
-            )}
+            {tab === "links" && <LinksTab bio={bio} update={update} />}
           </motion.div>
         </AnimatePresence>
       </div>

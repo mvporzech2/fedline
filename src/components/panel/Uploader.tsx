@@ -22,6 +22,8 @@ const ICON: Record<UploadKind, string> = {
   cursor: "M5 3l14 7.5-6.2 1.7L9.5 18 5 3Z",
   banner: "M3 6h18v9H3V6Zm2 2v5h14V8H5Zm-2 9h18v2H3v-2Z",
   cover: "M4 4h16v16H4V4Zm2 2v9.6l3-3 3 3 2-2 4 4V6H6Zm9 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
+  crewLogo: "M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z",
+  crewBanner: "M3 6h18v9H3V6Zm2 2v5h14V8H5Zm-2 9h18v2H3v-2Z",
 };
 
 /** Validates and uploads a file straight to Vercel Blob, reporting progress. */

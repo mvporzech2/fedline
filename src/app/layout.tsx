@@ -13,6 +13,8 @@ import "./panel.css";
 import "./premium.css";
 import "./admin.css";
 import "./pages.css";
+import "./crew.css";
+import "./links.css";
 import { getLocale } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
 import BootSplash from "@/components/ui/BootSplash";

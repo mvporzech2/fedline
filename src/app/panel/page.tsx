@@ -6,6 +6,7 @@ import PanelLogin from "@/components/panel/PanelLogin";
 import CreateBio from "@/components/panel/CreateBio";
 import PanelApp from "@/components/panel/PanelApp";
 import { BADGES } from "@/lib/badges";
+import { getCrewPanelState } from "@/lib/crews";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Panel" };
@@ -44,9 +45,11 @@ export default async function PanelPage({ searchParams }: Props) {
   if (!profile) return <CreateBio user={pu} claim={claim} />;
 
   const analytics = await getAnalytics(profile.id, profile.viewCount);
+  const crewState = await getCrewPanelState(user.id);
   return (
     <PanelApp
       initialBio={buildBioData(profile, user, { raw: true })}
+      initialCrew={crewState}
       user={pu}
       analytics={analytics}
       allBadges={BADGES.map((b) => b.id)}

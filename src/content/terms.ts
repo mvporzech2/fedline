@@ -79,6 +79,7 @@ const pl: TermsDoc = {
       h: "Dane osobowe i pliki cookie",
       p: [
         "Administratorem danych jest Operator. Przetwarzamy: identyfikator, nazwę użytkownika, avatar i baner z Discorda; pliki i ustawienia Twojej Strony; datę zakupu Premium i identyfikator płatności Stripe; treść wiadomości wysłanych do supportu.",
+        "Ekipy i dane z zakładki Gaming są publiczne: nazwa, tag, logo, opis i lista członków ekipy oraz adres serwera gry i opis postaci są widoczne dla każdego. Żeby pokazać liczbę graczy, nasz serwer łączy się z adresem serwera gry, który podajesz.",
         "Statystyki odwiedzin są zbierane bez identyfikacji osób: zapisujemy jednokierunkowy skrót (hash) adresu IP i przeglądarki ważny jeden dzień, kraj, domenę, z której ktoś przyszedł, i typ urządzenia.",
         "Cele przetwarzania: świadczenie usługi (art. 6 ust. 1 lit. b RODO), rozliczenia i obowiązki podatkowe (lit. c), bezpieczeństwo, statystyki i obsługa zgłoszeń (lit. f).",
         "Dane powierzamy podmiotom, które pomagają prowadzić Serwis: Vercel (hosting i pliki), Neon (baza danych), Stripe (płatności), Resend (e-mail), Discord (logowanie). Status z Discorda jest pobierany z publicznego API Lanyard bezpośrednio przez przeglądarkę odwiedzającego.",
@@ -180,6 +181,7 @@ const en: TermsDoc = {
       h: "Personal data and cookies",
       p: [
         "The Operator is the data controller. We process: your Discord ID, username, avatar and banner; your Page's files and settings; Premium purchase date and Stripe payment ID; messages you send to support.",
+        "Crews and Gaming data are public: a crew's name, tag, logo, description and member list, as well as game server addresses and character descriptions, are visible to everyone. To show player counts, our server contacts the game server address you enter.",
         "Visit statistics don't identify people: we store a one-way hash of IP and browser valid for one day, country, referring domain and device type.",
         "Purposes: providing the service (Art. 6(1)(b) GDPR), accounting and tax duties (c), security, statistics and support (f).",
         "Processors that help run the Service: Vercel (hosting, files), Neon (database), Stripe (payments), Resend (email), Discord (login). Discord status is fetched from the public Lanyard API directly by the visitor's browser.",
@@ -281,6 +283,7 @@ const uk: TermsDoc = {
       h: "Персональні дані та cookie",
       p: [
         "Адміністратор даних – Оператор. Ми обробляємо: ID, нік, аватар і банер з Discord; файли й налаштування Сторінки; дату покупки Premium та ID платежу Stripe; повідомлення в підтримку.",
+        "Команди та дані з вкладки «Ігри» публічні: назва, тег, логотип, опис і список учасників команди, а також адреса ігрового сервера й опис персонажа видно всім. Щоб показати кількість гравців, наш сервер звертається до адреси ігрового сервера, яку ти вказуєш.",
         "Статистика відвідувань не ідентифікує людей: зберігаємо односторонній хеш IP і браузера на один день, країну, домен-джерело й тип пристрою.",
         "Цілі: надання послуги (ст. 6 ч. 1 п. b GDPR), облік і податкові обов’язки (c), безпека, статистика та підтримка (f).",
         "Обробники: Vercel (хостинг, файли), Neon (база даних), Stripe (платежі), Resend (e-mail), Discord (вхід). Статус Discord завантажується з публічного API Lanyard напряму браузером відвідувача.",
