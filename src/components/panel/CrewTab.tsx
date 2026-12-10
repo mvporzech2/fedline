@@ -668,7 +668,7 @@ function Appearance({ state, run, busy }: { state: CrewPanelState; run: Run; bus
     <motion.section className="card crew-look" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06, duration: 0.6, ease }}>
       <h3>{c.lookTitle}</h3>
       <div className="crew-uploads">
-        <Uploader kind="crewLogo" label={c.logo} hint={c.logoHint} value={crew.logoUrl} onUploaded={(url) => run("update", { logoUrl: url }, c.saved)} onRemove={() => run("update", { logoUrl: null })} />
+        <Uploader kind="crewLogo" crop="rounded" label={c.logo} hint={c.logoHint} value={crew.logoUrl} onUploaded={(url) => run("update", { logoUrl: url }, c.saved)} onRemove={() => run("update", { logoUrl: null })} />
         <Uploader kind="crewBanner" label={c.banner} hint={c.bannerHint} value={crew.bannerUrl} onUploaded={(url) => run("update", { bannerUrl: url }, c.saved)} onRemove={() => run("update", { bannerUrl: null })} />
       </div>
       <form className="crew-form" onSubmit={save}>

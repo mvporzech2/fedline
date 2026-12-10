@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type TargetAndTransition } from "motion/react";
 import type { BioSettings, EntryAnimation, NameFont } from "@/lib/settings";
 import { hexToRgb } from "@/lib/settings";
@@ -13,6 +13,7 @@ import AvatarFrame from "./AvatarFrame";
 import CursorFX from "./CursorFX";
 import Widgets from "./Widgets";
 import Visualizer from "./Visualizer";
+import NowPlaying from "./NowPlaying";
 import { useAudioEngine } from "./useAudioEngine";
 import { useTabTitle } from "./useTabTitle";
 import { activityImage, useLanyard, type LanyardData } from "./useLanyard";
@@ -100,13 +101,17 @@ export default function BioView({
   const counted = useRef(false);
   useEffect(() => setVolume(s.volume), [s.volume]);
 
+  // songs switched off in the panel stay in the playlist but are not played here
+  const tracks = useMemo(() => s.tracks.filter((x) => !x.hidden), [s.tracks]);
+
   const engine = useAudioEngine({
-    tracks: s.tracks,
+    tracks,
     playMode: s.playMode,
     volume,
     live: mode === "page",
     reactive: s.audioReactive,
-    simulate: mode === "preview" && s.tracks.length > 0,
+    simulate: mode === "preview" && tracks.length > 0,
+    analyse: s.nowPlaying && tracks.length > 0 && mode !== "demo",
     rootRef,
   });
 
@@ -186,8 +191,8 @@ export default function BioView({
     fontFamily: s.nameFont === "inherit" ? undefined : FONT_MAP[s.nameFont],
     ...(gradientName ? { backgroundImage: `linear-gradient(90deg, ${s.nameColors.join(", ")})` } : {}),
   } as CSSProperties;
-  const reactive = s.audioReactive && s.tracks.length > 0 && mode !== "demo";
-  const musicSection = s.tracks.length > 0 && s.showPlayer && mode !== "demo";
+  const reactive = s.audioReactive && tracks.length > 0 && mode !== "demo";
+  const musicSection = tracks.length > 0 && s.showPlayer && mode !== "demo";
   const crewSection = !!data.crew && s.showCrew && mode !== "demo";
   const aboutSection = mode !== "demo" && (s.aboutClock || s.aboutItems.some((x) => x.label || x.text));
   const pages = [
@@ -198,6 +203,7 @@ export default function BioView({
   ];
   const pager = usePager({ count: pages.length, enabled: entered && mode !== "demo", stageRef: rootRef, keyboard: mode === "page" });
   const pageOf = (k: string) => pages.findIndex((p) => p.key === k);
+  const miniPlayer = s.nowPlaying && tracks.length > 0 && mode !== "demo";
   const startIndex = startPage ? pageOf(startPage) : -1;
   useEffect(() => {
     if (startIndex >= 0) pager.go(startIndex);
@@ -301,7 +307,7 @@ export default function BioView({
   return (
     <div
       ref={rootRef}
-      className={`bio-root mode-${mode} ${entered ? "is-in" : ""} ${reactive ? "reactive" : ""}`}
+      className={`bio-root mode-${mode} ${entered ? "is-in" : ""} ${reactive ? "reactive" : ""} ${miniPlayer ? "has-np" : ""}`}
       style={style}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
@@ -351,23 +357,27 @@ export default function BioView({
 
           {musicSection && (
             <section className="bio-sec" aria-hidden={pager.index !== pageOf("music") || undefined}>
-              <MusicSection
-                engine={engine}
-                tracks={s.tracks}
-                volume={volume}
-                onVolume={setVolume}
-                live={mode === "page"}
-                simulated={mode === "preview"}
-                active={pager.index === pageOf("music")}
-              >
-                {reactive && s.visualizer && <Visualizer freq={engine.freq} accent={s.accent} />}
-              </MusicSection>
+              <div className="bio-fill">
+                <MusicSection
+                  engine={engine}
+                  tracks={tracks}
+                  volume={volume}
+                  onVolume={setVolume}
+                  live={mode === "page"}
+                  simulated={mode === "preview"}
+                  active={pager.index === pageOf("music")}
+                >
+                  {reactive && s.visualizer && <Visualizer freq={engine.freq} accent={s.accent} />}
+                </MusicSection>
+              </div>
             </section>
           )}
 
           {crewSection && (
             <section className="bio-sec" aria-hidden={pager.index !== pageOf("crew") || undefined}>
-              <CrewSection crew={data.crew!} active={pager.index === pageOf("crew")} mode={mode} />
+              <div className="bio-fill">
+                <CrewSection crew={data.crew!} active={pager.index === pageOf("crew")} mode={mode} />
+              </div>
             </section>
           )}
         </motion.div>
@@ -400,6 +410,17 @@ export default function BioView({
 
       {s.linksPosition !== "card" && mode !== "demo" && (
         <LinkIcons links={s.links} position={s.linksPosition} color={s.linksColor} opacity={s.linksOpacity} mode={mode} show={entered} className="is-overlay" />
+      )}
+
+      {miniPlayer && (
+        <NowPlaying
+          show={entered && pager.index !== pageOf("music")}
+          track={engine.current}
+          playing={engine.playing || mode === "preview"}
+          spectrum={engine.spectrum}
+          freq={engine.freq}
+          onOpen={musicSection ? () => pager.go(pageOf("music")) : undefined}
+        />
       )}
 
       {mode !== "demo" && <CursorFX trail={s.cursorTrail} click={s.clickEffect} accent={s.accent} rootRef={rootRef} />}

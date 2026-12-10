@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { BioSettings } from "@/lib/settings";
+import { hexToRgb, type BioSettings } from "@/lib/settings";
 import { useI18n } from "@/lib/i18n/client";
 
 type Invite = { ok: true; code: string; name: string; icon: string | null; members: number | null; online: number | null };
@@ -10,8 +10,15 @@ type Invite = { ok: true; code: string; name: string; icon: string | null; membe
 export default function Widgets({ s }: { s: BioSettings }) {
   const has = !!s.inviteCode || s.showClock || !!s.countdownDate || s.quotes.length > 0;
   if (!has) return null;
+  const color = s.widgetBorderColor || s.accent;
+  const style = {
+    "--bw-c": color,
+    "--bw-rgb": hexToRgb(color),
+    "--bw-w": `${s.widgetBorderWidth}px`,
+    ...(s.widgetRadius >= 0 ? { "--bw-r": `${s.widgetRadius}px` } : {}),
+  } as CSSProperties;
   return (
-    <div className="bio-widgets">
+    <div className={`bio-widgets bw-border-${s.widgetBorder}`} style={style}>
       {s.inviteCode && <InviteWidget code={s.inviteCode} />}
       {(s.showClock || s.countdownDate) && (
         <div className="bw-row">

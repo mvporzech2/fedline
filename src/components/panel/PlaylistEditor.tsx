@@ -12,6 +12,7 @@ export default function PlaylistEditor({ s, update }: { s: BioSettings; update: 
   const audio = useBlobUpload("audio");
   const input = useRef<HTMLInputElement>(null);
   const tracks = s.tracks;
+  const visible = tracks.filter((x) => !x.hidden).length;
   const set = (next: Track[], immediate = true) => update({ tracks: next }, immediate);
 
   const add = async (file?: File) => {
@@ -37,7 +38,7 @@ export default function PlaylistEditor({ s, update }: { s: BioSettings; update: 
       <motion.ul layout className="pl-list">
         <AnimatePresence initial={false}>
           {tracks.map((tr, i) => (
-            <motion.li key={tr.url} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }}>
+            <motion.li key={tr.url} layout className={tr.hidden ? "is-off" : undefined} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }}>
               <span className="pl-n">{i + 1}</span>
               <CoverButton
                 url={tr.coverUrl}
@@ -52,7 +53,22 @@ export default function PlaylistEditor({ s, update }: { s: BioSettings; update: 
                 aria-label={a.trackTitle}
                 onChange={(e) => set(tracks.map((x, k) => (k === i ? { ...x, title: e.target.value } : x)), false)}
               />
+              {tr.hidden && <span className="pl-off-badge">{a.trackHidden}</span>}
               <div className="pl-actions">
+                <button
+                  type="button"
+                  className={`pl-eye ${tr.hidden ? "is-off" : ""}`}
+                  onClick={() => set(tracks.map((x, k) => (k === i ? { ...x, hidden: !x.hidden } : x)))}
+                  aria-pressed={!tr.hidden}
+                  aria-label={tr.hidden ? a.showTrack : a.hideTrack}
+                  title={tr.hidden ? a.showTrack : a.hideTrack}
+                >
+                  {tr.hidden ? (
+                    <svg viewBox="0 0 24 24"><path d="m3.3 2 18.7 18.7-1.4 1.4-3.3-3.3A11 11 0 0 1 12 20C6.5 20 2.6 15.8 1 12c.8-1.9 2.1-3.8 3.9-5.3L1.9 3.4 3.3 2Zm4.4 7.3A4 4 0 0 0 12 16a4 4 0 0 0 2-.5l-1.6-1.6A2 2 0 0 1 10 11.6L7.7 9.3ZM12 4c5.5 0 9.4 4.2 11 8a12.6 12.6 0 0 1-3.2 4.4l-2.9-2.9A5 5 0 0 0 10.5 7.1L8.3 4.8C9.5 4.3 10.7 4 12 4Z" /></svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24"><path d="M12 4c5.5 0 9.4 4.2 11 8-1.6 3.8-5.5 8-11 8S2.6 15.8 1 12c1.6-3.8 5.5-8 11-8Zm0 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" /></svg>
+                  )}
+                </button>
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={a.moveUp}>
                   <svg viewBox="0 0 24 24"><path d="m12 7 6 6-1.4 1.4L12 9.8l-4.6 4.6L6 13z" /></svg>
                 </button>
@@ -84,7 +100,8 @@ export default function PlaylistEditor({ s, update }: { s: BioSettings; update: 
       )}
       <input ref={input} type="file" accept={audio.accept} hidden onChange={(e) => add(e.target.files?.[0])} />
       {audio.err && <p className="up-err" role="alert">{audio.err}</p>}
-      {tracks.length > 1 && (
+      {tracks.length > 0 && visible === 0 && <p className="pl-note">{a.allHidden}</p>}
+      {visible > 1 && (
         <div className="pl-mode">
           <span>{a.playMode}</span>
           <Segmented

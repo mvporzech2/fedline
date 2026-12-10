@@ -30,7 +30,9 @@ export type CrewBadge = {
 export type CrewCard = CrewBadge & {
   description?: string;
   memberCount?: number;
-  members?: { name: string; avatar: string }[];
+  members?: { name: string; avatar: string; slug?: string | null; role?: CrewRole }[];
+  bannerUrl?: string | null;
+  discordInvite?: string;
 };
 
 export type CrewPublic = CrewBadge & {

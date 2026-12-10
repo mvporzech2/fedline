@@ -23,6 +23,7 @@ export function useAudioEngine({
   live,
   reactive,
   simulate,
+  analyse = false,
   rootRef,
 }: {
   tracks: Track[];
@@ -31,6 +32,8 @@ export function useAudioEngine({
   live: boolean;
   reactive: boolean;
   simulate: boolean;
+  /** Read the spectrum even when the page itself does not react to the beat (mini player bars). */
+  analyse?: boolean;
   rootRef: RefObject<HTMLElement | null>;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -39,6 +42,8 @@ export function useAudioEngine({
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [corsFailed, setCorsFailed] = useState(false);
   const ctxRef = useRef<{ ctx: AudioContext; analyser: AnalyserNode } | null>(null);
   const wasPlaying = useRef(false);
@@ -48,7 +53,8 @@ export function useAudioEngine({
   useEffect(() => setPos(0), [key, playMode]);
   const index = order[pos] ?? 0;
   const current = tracks[index] ?? null;
-  const useAnalyser = live && reactive && !corsFailed;
+  const wantSpectrum = reactive || analyse;
+  const useAnalyser = live && wantSpectrum && !corsFailed;
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume / 100;
@@ -127,9 +133,18 @@ export function useAudioEngine({
     if (a && wasPlaying.current) a.play().catch(() => {});
   }, [index]);
 
-  // energy loop → CSS variable --beat
+  // the file refused cross-origin loading: reload it plainly (music keeps working, only the analysis is lost)
   useEffect(() => {
-    if (!reactive || (!live && !simulate)) {
+    const a = audioRef.current;
+    if (!corsFailed || !a) return;
+    const resume = wasPlaying.current;
+    a.load();
+    if (resume) a.play().catch(() => {});
+  }, [corsFailed]);
+
+  // energy loop → CSS variable --beat (and the spectrum for the visualizer / mini player)
+  useEffect(() => {
+    if (!wantSpectrum || (!live && !simulate)) {
       energy.current = 0;
       rootRef.current?.style.setProperty("--beat", "0");
       return;
@@ -156,12 +171,12 @@ export function useAudioEngine({
         }
       }
       energy.current += (e - energy.current) * 0.35;
-      rootRef.current?.style.setProperty("--beat", energy.current.toFixed(3));
+      if (reactive) rootRef.current?.style.setProperty("--beat", energy.current.toFixed(3));
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [reactive, live, simulate, playing, rootRef]);
+  }, [reactive, wantSpectrum, live, simulate, playing, rootRef]);
 
   useEffect(
     () => () => {
@@ -179,10 +194,25 @@ export function useAudioEngine({
         crossOrigin: useAnalyser ? ("anonymous" as const) : undefined,
         onPlay: () => setPlaying(true),
         onPause: () => setPlaying(false),
-        onEnded: () => go(1),
+        // the browser reports "pause" right before "ended"; mark it as still playing so the next song starts
+        onEnded: () => {
+          if (tracks.length < 2) return;
+          wasPlaying.current = true;
+          setPlaying(true);
+          go(1);
+        },
+        onLoadedMetadata: (e: { currentTarget: HTMLAudioElement }) => {
+          const d = e.currentTarget.duration;
+          setDuration(Number.isFinite(d) ? d : 0);
+          setTime(0);
+        },
         onTimeUpdate: (e: { currentTarget: HTMLAudioElement }) => {
           const a = e.currentTarget;
-          if (Number.isFinite(a.duration) && a.duration > 0) setProgress(a.currentTime / a.duration);
+          if (Number.isFinite(a.duration) && a.duration > 0) {
+            setProgress(a.currentTime / a.duration);
+            setDuration(a.duration);
+          }
+          setTime(a.currentTime);
         },
         onError: () => {
           if (useAnalyser && !ctxRef.current) setCorsFailed(true);
@@ -190,5 +220,8 @@ export function useAudioEngine({
       }
     : null;
 
-  return { audioProps, current, index, playing, play, toggle, select, seek, progress, next: () => go(1), prev: () => go(-1), energy, freq, count: tracks.length };
+  /** true when `freq` holds the real spectrum of the playing song */
+  const spectrum = (live && !!ctxRef.current && !corsFailed) || simulate;
+
+  return { audioProps, current, index, playing, play, toggle, select, seek, progress, time, duration, spectrum, next: () => go(1), prev: () => go(-1), energy, freq, count: tracks.length };
 }

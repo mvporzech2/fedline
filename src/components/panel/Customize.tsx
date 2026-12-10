@@ -17,6 +17,7 @@ import {
   NAME_FONTS,
   TAB_ANIMATIONS,
   THEMES,
+  WIDGET_BORDERS,
   exportTheme,
   hexToRgb,
   importTheme,
@@ -165,6 +166,7 @@ export default function Customize({
                 </div>
                 <Uploader
                   kind="avatar"
+                  crop="circle"
                   label={c.assets.avatar}
                   hint={c.assets.avatarHint}
                   value={s.avatarUrl}
@@ -392,6 +394,7 @@ export default function Customize({
                 )}
                 <Slider label={c.extras.volume} value={s.volume} unit="%" onChange={(v) => update({ volume: v })} />
                 <Toggle label={c.extras.player} checked={s.showPlayer} onChange={(v) => update({ showPlayer: v })} />
+                <Toggle label={c.extras.nowPlaying} hint={c.extras.nowPlayingHint} checked={s.nowPlaying} onChange={(v) => update({ nowPlaying: v })} />
                 <Toggle label={c.extras.presence} hint={c.extras.presenceHint} checked={s.discordPresence} onChange={(v) => update({ discordPresence: v })} />
                 <Toggle label={c.extras.badges} checked={s.showBadges} onChange={(v) => update({ showBadges: v })} />
                 <Toggle label={c.extras.views} checked={s.showViews} onChange={(v) => update({ showViews: v })} />
@@ -487,6 +490,51 @@ function WidgetsPane({
               )}
             </div>
           </Field>
+        </div>
+        <div className="cz-group">
+          <h3>{w.border}</h3>
+          <ChipGrid
+            label={w.border}
+            value={s.widgetBorder}
+            options={WIDGET_BORDERS}
+            onChange={(v) => update({ widgetBorder: v })}
+            render={(v) => (
+              <>
+                <span
+                  className={`bwp bwp-${v}`}
+                  style={{ "--bw-c": s.widgetBorderColor || s.accent, "--bw-rgb": hexToRgb(s.widgetBorderColor || s.accent) } as CSSProperties}
+                  aria-hidden
+                />
+                {w.borders[v]}
+              </>
+            )}
+          />
+          {s.widgetBorder !== "none" && s.widgetBorder !== "subtle" && (
+            <div className="bw-color-row">
+              <ColorInput label={w.borderColor} value={s.widgetBorderColor || s.accent} onChange={(v) => update({ widgetBorderColor: v })} />
+              {s.widgetBorderColor && (
+                <button type="button" className="link-btn" onClick={() => update({ widgetBorderColor: "" })}>
+                  {w.borderAccent}
+                </button>
+              )}
+            </div>
+          )}
+          {s.widgetBorder !== "none" && (
+            <Slider label={w.borderWidth} value={s.widgetBorderWidth} min={1} max={4} unit=" px" onChange={(v) => update({ widgetBorderWidth: v })} />
+          )}
+          <Slider
+            label={w.radius}
+            value={s.widgetRadius >= 0 ? s.widgetRadius : Math.round(s.cardRadius * 0.6)}
+            min={0}
+            max={32}
+            unit=" px"
+            onChange={(v) => update({ widgetRadius: v })}
+          />
+          {s.widgetRadius >= 0 && (
+            <button type="button" className="link-btn" onClick={() => update({ widgetRadius: -1 })}>
+              {w.radiusAuto}
+            </button>
+          )}
         </div>
         <Field label={w.quotes} hint={w.quotesHint} htmlFor="cz-quotes">
           <div className="text-input">

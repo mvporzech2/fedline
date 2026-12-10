@@ -30,7 +30,7 @@ export type CursorTrail = (typeof CURSOR_TRAILS)[number];
 export type ClickEffect = (typeof CLICK_EFFECTS)[number];
 export type EntryAnimation = (typeof ENTRY_ANIMATIONS)[number];
 
-export type Track = { url: string; title: string; coverUrl: string | null };
+export type Track = { url: string; title: string; coverUrl: string | null; /** kept in the playlist but not played on the page */ hidden?: boolean };
 export type AboutItem = { id: string; label: string; text: string };
 export const MAX_ABOUT = 8;
 export const ABOUT_LIMITS = { title: 40, label: 40, text: 400 };
@@ -83,6 +83,7 @@ export type BioSettings = {
   enterText: string;
   volume: number; // 0-100
   showPlayer: boolean;
+  nowPlaying: boolean; // small "now playing" corner widget on the profile screen
   showViews: boolean;
   showJoinDate: boolean;
   showBadges: boolean;
@@ -117,11 +118,18 @@ export type BioSettings = {
   parallax: boolean;
   inviteCode: string;
   showClock: boolean;
+  widgetBorder: WidgetBorder;
+  widgetBorderColor: string; // "" = accent colour
+  widgetBorderWidth: number; // 1-4 px
+  widgetRadius: number; // -1 = follow the card, else 0-32 px
   timezone: string;
   countdownLabel: string;
   countdownDate: string; // YYYY-MM-DDTHH:mm or ""
   quotes: string[];
 };
+
+export const WIDGET_BORDERS = ["subtle", "none", "solid", "glow", "gradient", "dashed"] as const;
+export type WidgetBorder = (typeof WIDGET_BORDERS)[number];
 
 export const DEFAULT_SETTINGS: BioSettings = {
   displayName: "",
@@ -167,6 +175,7 @@ export const DEFAULT_SETTINGS: BioSettings = {
   enterText: "",
   volume: 45,
   showPlayer: true,
+  nowPlaying: true,
   showViews: true,
   showJoinDate: true,
   showBadges: true,
@@ -197,6 +206,10 @@ export const DEFAULT_SETTINGS: BioSettings = {
   parallax: false,
   inviteCode: "",
   showClock: false,
+  widgetBorder: "subtle",
+  widgetBorderColor: "",
+  widgetBorderWidth: 1,
+  widgetRadius: -1,
   timezone: "Europe/Warsaw",
   countdownLabel: "",
   countdownDate: "",
@@ -213,6 +226,10 @@ export const PREMIUM_KEYS = [
   "parallax",
   "inviteCode",
   "showClock",
+  "widgetBorder",
+  "widgetBorderColor",
+  "widgetBorderWidth",
+  "widgetRadius",
   "countdownDate",
   "quotes",
 ] as const satisfies readonly (keyof BioSettings)[];
@@ -362,7 +379,7 @@ function tracks(v: unknown, fallback: Track[]): Track[] {
   return v
     .filter((t): t is Record<string, unknown> => typeof t === "object" && t !== null && isAllowedAssetUrl((t as Track).url))
     .slice(0, MAX_TRACKS)
-    .map((t) => ({ url: t.url as string, title: line(t.title, 60, ""), coverUrl: asset(t.coverUrl ?? null, null) }));
+    .map((t) => ({ url: t.url as string, title: line(t.title, 60, ""), coverUrl: asset(t.coverUrl ?? null, null), ...(t.hidden === true ? { hidden: true } : {}) }));
 }
 
 /** Merge stored/partial settings with a base (defaults or current), validating every field. */
@@ -424,6 +441,7 @@ export function resolveSettings(raw: Partial<BioSettings> | null | undefined, ba
     enterText: line(r.enterText, 40, d.enterText),
     volume: clamp(r.volume, 0, 100, d.volume),
     showPlayer: bool(r.showPlayer, d.showPlayer),
+    nowPlaying: bool(r.nowPlaying, d.nowPlaying),
     showViews: bool(r.showViews, d.showViews),
     showJoinDate: bool(r.showJoinDate, d.showJoinDate),
     showBadges: bool(r.showBadges, d.showBadges),
@@ -465,6 +483,10 @@ export function resolveSettings(raw: Partial<BioSettings> | null | undefined, ba
     parallax: bool(r.parallax, d.parallax),
     inviteCode: r.inviteCode === undefined ? d.inviteCode : parseInviteCode(r.inviteCode),
     showClock: bool(r.showClock, d.showClock),
+    widgetBorder: pick(r.widgetBorder, WIDGET_BORDERS, d.widgetBorder),
+    widgetBorderColor: r.widgetBorderColor === "" ? "" : color(r.widgetBorderColor, d.widgetBorderColor),
+    widgetBorderWidth: clamp(r.widgetBorderWidth, 1, 4, d.widgetBorderWidth),
+    widgetRadius: clamp(r.widgetRadius, -1, 32, d.widgetRadius),
     timezone: validTimezone(r.timezone, d.timezone),
     countdownLabel: line(r.countdownLabel, 40, d.countdownLabel),
     countdownDate:

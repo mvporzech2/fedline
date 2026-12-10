@@ -4,6 +4,7 @@ import { upload } from "@vercel/blob/client";
 import { AnimatePresence, motion } from "motion/react";
 import { DIRECT_MAX, UPLOAD_RULES, type UploadKind } from "@/lib/uploads";
 import { useI18n } from "@/lib/i18n/client";
+import ImageCropper, { type CropShape } from "./ImageCropper";
 
 type Props = {
   kind: UploadKind;
@@ -11,6 +12,8 @@ type Props = {
   hint: string;
   value: string | null;
   isVideo?: boolean;
+  /** Ask the user to position / zoom the image in a square frame before uploading. */
+  crop?: CropShape;
   onUploaded: (url: string, file: File) => void;
   onRemove: () => void;
 };
@@ -253,7 +256,7 @@ export function useBlobUpload(kind: UploadKind) {
   return { run, pct, err, accept: rule.accept, cancel };
 }
 
-export default function Uploader({ kind, label, hint, value, isVideo, onUploaded, onRemove }: Props) {
+export default function Uploader({ kind, label, hint, value, isVideo, crop, onUploaded, onRemove }: Props) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
@@ -261,11 +264,23 @@ export default function Uploader({ kind, label, hint, value, isVideo, onUploaded
   const pct = up.pct;
   const err = up.err;
 
-  const handle = async (file: File | undefined) => {
-    if (!file) return;
+  const [toCrop, setToCrop] = useState<File | null>(null);
+
+  const upload = async (file: File) => {
     const url = await up.run(file);
     if (url) onUploaded(url, file);
     if (input.current) input.current.value = "";
+  };
+
+  const handle = (file: File | undefined) => {
+    if (!file) return;
+    // open the crop editor for pictures; the size/type checks run on the final file
+    if (crop && /^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
+      setToCrop(file);
+      if (input.current) input.current.value = "";
+      return;
+    }
+    void upload(file);
   };
 
   return (
@@ -335,6 +350,20 @@ export default function Uploader({ kind, label, hint, value, isVideo, onUploaded
           )}
         </AnimatePresence>
       </div>
+      <AnimatePresence>
+        {toCrop && (
+          <ImageCropper
+            key={`${toCrop.name}-${toCrop.size}-${toCrop.lastModified}`}
+            file={toCrop}
+            shape={crop ?? "rounded"}
+            onCancel={() => setToCrop(null)}
+            onDone={(f) => {
+              setToCrop(null);
+              void upload(f);
+            }}
+          />
+        )}
+      </AnimatePresence>
       <input ref={input} type="file" accept={up.accept} hidden onChange={(e) => handle(e.target.files?.[0])} />
       <div className="up-actions">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => input.current?.click()} disabled={pct !== null}>

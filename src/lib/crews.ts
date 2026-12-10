@@ -101,8 +101,10 @@ export async function getCrewCardForUser(userId: string): Promise<CrewCard | nul
   return {
     ...toBadge(row.crew),
     description: row.crew.description,
+    bannerUrl: row.crew.bannerUrl,
+    discordInvite: row.crew.discordInvite,
     memberCount: members.length,
-    members: members.slice(0, 8).map((m) => ({ name: m.name, avatar: m.avatar })),
+    members: members.slice(0, 10).map((m) => ({ name: m.name, avatar: m.avatar, slug: m.slug, role: m.role })),
   };
 }
 

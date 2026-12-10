@@ -6,6 +6,36 @@ export type Release = { version: string; date: string; title: string; items: { t
 /** Newest first. Add a new entry at the top for every update (in all three languages). */
 const pl: Release[] = [
   {
+    version: "1.8.1",
+    date: "2026-12-10",
+    title: "Playlista gra sama",
+    items: [
+      { type: "fixed", text: "Po zakończeniu utworu od razu zaczyna się następny, a po ostatnim playlista wraca na początek." },
+      { type: "new", text: "Utwór możesz ukryć na stronie bez usuwania go z playlisty: kliknij oko przy utworze w Dostosuj → Pliki." },
+    ],
+  },
+  {
+    version: "1.8.0",
+    date: "2026-12-10",
+    title: "Nowe ekrany muzyki i ekipy",
+    items: [
+      { type: "new", text: "Mały odtwarzacz w lewym górnym rogu profilu: okładka, tytuł i paski, które ruszają się w rytm muzyki. Chowa się na ekranie z muzyką. Możesz go wyłączyć w Dostosuj → Dodatki." },
+      { type: "improved", text: "Nowy ekran muzyki: duża płyta winylowa, która kręci się podczas grania, ramię gramofonu, czas utworu i wygodniejsza playlista." },
+      { type: "improved", text: "Nowy ekran ekipy: duże logo na tle banera, nazwa na cały ekran, członkowie z avatarami i linkami do profili oraz przycisk Discorda ekipy." },
+      { type: "new", text: "Obramowanie widżetów: delikatne, brak, pełne, poświata, gradient lub przerywane, do tego własny kolor, grubość i zaokrąglenie (Dostosuj → Widżety)." },
+      { type: "fixed", text: "Wysoka karta profilu na telefonie nie jest już ucięta u góry." },
+    ],
+  },
+  {
+    version: "1.7.1",
+    date: "2026-12-10",
+    title: "Kadrowanie avatara i logo",
+    items: [
+      { type: "new", text: "Po wybraniu avatara lub logo ekipy otwiera się okno kadru: przesuwasz obraz, przybliżasz i oddalasz, a potem wgrywasz." },
+      { type: "new", text: "GIF-y możesz wgrać bez kadrowania, żeby zachować animację." },
+    ],
+  },
+  {
     version: "1.7.0",
     date: "2026-12-10",
     title: "Nowy magazyn plików",
@@ -114,6 +144,36 @@ const pl: Release[] = [
 
 const en: Release[] = [
   {
+    version: "1.8.1",
+    date: "2026-12-10",
+    title: "The playlist plays on its own",
+    items: [
+      { type: "fixed", text: "When a song ends, the next one starts right away, and after the last one the playlist starts over." },
+      { type: "new", text: "You can hide a song on your page without removing it from the playlist: click the eye next to it in Customize → Files." },
+    ],
+  },
+  {
+    version: "1.8.0",
+    date: "2026-12-10",
+    title: "New music and crew screens",
+    items: [
+      { type: "new", text: "A mini player in the top-left corner of the profile: cover, title and bars that move to the music. It hides on the music screen and can be turned off in Customize → Extras." },
+      { type: "improved", text: "New music screen: a big vinyl record that spins while playing, a tone arm, track time and a cleaner playlist." },
+      { type: "improved", text: "New crew screen: a large logo over the banner, a full-width name, members with avatars and profile links, and the crew Discord button." },
+      { type: "new", text: "Widget borders: subtle, none, solid, glow, gradient or dashed, with your own colour, thickness and rounding (Customize → Widgets)." },
+      { type: "fixed", text: "A tall profile card on phones is no longer cut off at the top." },
+    ],
+  },
+  {
+    version: "1.7.1",
+    date: "2026-12-10",
+    title: "Avatar and logo cropping",
+    items: [
+      { type: "new", text: "After choosing an avatar or crew logo, a crop window opens: move the image, zoom in or out, then upload." },
+      { type: "new", text: "GIFs can be uploaded without cropping to keep the animation." },
+    ],
+  },
+  {
     version: "1.7.0",
     date: "2026-12-10",
     title: "New file storage",
@@ -213,6 +273,36 @@ const en: Release[] = [
 ];
 
 const uk: Release[] = [
+  {
+    version: "1.8.1",
+    date: "2026-12-10",
+    title: "Плейлист грає сам",
+    items: [
+      { type: "fixed", text: "Коли трек закінчується, одразу починається наступний, а після останнього плейлист починається спочатку." },
+      { type: "new", text: "Трек можна сховати на сторінці, не видаляючи його з плейлиста: натисни на око біля треку в Налаштувати → Файли." },
+    ],
+  },
+  {
+    version: "1.8.0",
+    date: "2026-12-10",
+    title: "Нові екрани музики й команди",
+    items: [
+      { type: "new", text: "Міні-плеєр у лівому верхньому куті профілю: обкладинка, назва й смужки, що рухаються в ритм музики. Ховається на екрані з музикою, вимикається в Налаштуваннях → Додатково." },
+      { type: "improved", text: "Новий екран музики: велика вінілова платівка, що крутиться під час відтворення, тонарм, час треку й зручніший плейлист." },
+      { type: "improved", text: "Новий екран команди: велике лого на тлі банера, назва на весь екран, учасники з аватарами й посиланнями на профілі та кнопка Discord команди." },
+      { type: "new", text: "Рамки віджетів: делікатна, без рамки, суцільна, сяйво, градієнт або пунктир, зі своїм кольором, товщиною й заокругленням (Налаштування → Віджети)." },
+      { type: "fixed", text: "Висока картка профілю на телефоні більше не обрізається зверху." },
+    ],
+  },
+  {
+    version: "1.7.1",
+    date: "2026-12-10",
+    title: "Обрізання аватара й логотипа",
+    items: [
+      { type: "new", text: "Після вибору аватара або логотипа команди відкривається вікно кадру: посунь зображення, наблизь чи віддали й завантаж." },
+      { type: "new", text: "GIF можна завантажити без обрізання, щоб зберегти анімацію." },
+    ],
+  },
   {
     version: "1.7.0",
     date: "2026-12-10",

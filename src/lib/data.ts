@@ -83,7 +83,8 @@ export type BioData = {
 export function buildBioData(profile: Profile, user: User, opts: { raw?: boolean; crew?: CrewCard | null } = {}): BioData {
   const premium = !!user.premiumSince;
   const stored = resolveSettings(profile.settings);
-  const settings = opts.raw ? stored : applyPremium(stored, premium);
+  // the public page never receives songs switched off in the panel
+  const settings = opts.raw ? stored : { ...applyPremium(stored, premium), tracks: stored.tracks.filter((x) => !x.hidden) };
   return {
     slug: profile.slug,
     premium,
