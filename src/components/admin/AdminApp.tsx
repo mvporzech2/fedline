@@ -261,7 +261,9 @@ type BlobResult = {
   host?: string;
   code?: string;
   message?: string;
-  env: { readWriteToken: boolean; tokenLooksValid: boolean; storeIdFromToken: string | null; blobStoreId: boolean; oidc: boolean };
+  cors?: boolean;
+  origin?: string;
+  env: { readWriteToken: boolean; tokenLooksValid: boolean; storeIdFromToken: string | null; blobStoreId: boolean; oidc: boolean; provider?: "s3"; filesUrl?: string; endpointHost?: string };
 };
 
 const BLOB_FIX: Record<string, string> = {
@@ -271,6 +273,9 @@ const BLOB_FIX: Record<string, string> = {
   forbidden: "Token nie pasuje do magazynu. Odłącz i podłącz magazyn ponownie, potem Redeploy.",
   store_missing: "Magazyn został usunięty. Utwórz nowy (Public), podłącz do projektu i zrób Redeploy.",
   suspended: "Magazyn jest zawieszony. Sprawdź limity i płatności w Vercelu.",
+  s3_auth: "Cloudflare odrzucił klucz. Sprawdź S3_ACCESS_KEY_ID i S3_SECRET_ACCESS_KEY (bez spacji na końcu) i czy token ma uprawnienie Object Read & Write do tego bucketu. Potem Redeploy.",
+  s3_bucket: "Nie ma takiego bucketu. S3_BUCKET musi być dokładnie nazwą z Cloudflare (małe litery). Potem Redeploy.",
+  s3_failed: "Sprawdź S3_ENDPOINT: ma wyglądać jak https://<ID konta>.r2.cloudflarestorage.com, bez nazwy bucketu na końcu.",
 };
 
 /** One-click check of file uploads (Vercel Blob) for admins. */
@@ -290,7 +295,7 @@ function BlobCheck() {
   return (
     <div className="card adm-blob">
       <div className="card-head">
-        <h3>Wgrywanie plików</h3>
+        <h3>Wgrywanie plików{r?.env.provider === "s3" ? ": Cloudflare R2" : r ? ": Vercel Blob" : ""}</h3>
         <button type="button" className="btn btn-ghost btn-sm" onClick={check} disabled={busy}>
           {busy ? "Sprawdzam…" : "Sprawdź"}
         </button>
@@ -308,12 +313,25 @@ function BlobCheck() {
               {r.code && BLOB_FIX[r.code] && <p>{BLOB_FIX[r.code]}</p>}
             </>
           )}
-          {r.ok && r.host && !r.host.includes(".public.") && <p>{BLOB_FIX.private_store}</p>}
+          {r.ok && r.env.provider !== "s3" && r.host && !r.host.includes(".public.") && <p>{BLOB_FIX.private_store}</p>}
+          {r.env.provider === "s3" && r.ok && !r.readable && <p>Plik wgrany, ale nie otwiera się pod {r.env.filesUrl}. Włącz publiczny dostęp do bucketu i sprawdź NEXT_PUBLIC_FILES_URL (Redeploy po zmianie).</p>}
+          {r.env.provider === "s3" && r.ok && r.readable && r.cors === false && (
+            <p>Brakuje reguły CORS dla {r.origin}. Bez niej duże pliki (muzyka) się nie wgrają, a wizualizer muzyki nie zadziała. Dodaj regułę CORS z poradnika.</p>
+          )}
+          {r.env.provider === "s3" && r.env.filesUrl?.includes(".r2.dev") && <p className="muted">Pliki idą przez adres r2.dev, który Cloudflare ogranicza i zaleca tylko do testów. Docelowo podłącz cdn.fedline.pl.</p>}
+          {r.env.provider === "s3" ? (
+            <ul className="adm-blob-env">
+              <li className="y">{r.env.endpointHost}</li>
+              <li className={r.env.filesUrl ? "y" : "n"}>{r.env.filesUrl || "NEXT_PUBLIC_FILES_URL"}</li>
+              {r.ok && <li className={r.cors ? "y" : "n"}>CORS</li>}
+            </ul>
+          ) : (
           <ul className="adm-blob-env">
             <li className={r.env.readWriteToken ? "y" : "n"}>BLOB_READ_WRITE_TOKEN{r.env.readWriteToken && !r.env.tokenLooksValid ? " (dziwny format)" : ""}</li>
             <li className={r.env.blobStoreId ? "y" : "n"}>BLOB_STORE_ID</li>
             <li className={r.env.oidc ? "y" : "n"}>VERCEL_OIDC_TOKEN</li>
           </ul>
+          )}
         </div>
       )}
     </div>

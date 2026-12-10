@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { del } from "@vercel/blob";
+import { deleteAssets } from "@/lib/storage";
 import { db, profiles } from "@/db";
 import { getSessionUserId } from "@/lib/session";
 import { getProfileByUserId } from "@/lib/data";
@@ -24,13 +24,7 @@ function isUniqueViolation(e: unknown): boolean {
 }
 
 async function deleteBlobs(urls: (string | null)[]) {
-  const list = urls.filter(isAllowedAssetUrl);
-  if (!list.length || !process.env.BLOB_READ_WRITE_TOKEN) return;
-  try {
-    await del(list);
-  } catch (e) {
-    console.warn("blob cleanup failed", e);
-  }
+  await deleteAssets(urls.filter(isAllowedAssetUrl));
 }
 
 /** Create the user's page. */

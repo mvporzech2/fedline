@@ -6,6 +6,17 @@ export type Release = { version: string; date: string; title: string; items: { t
 /** Newest first. Add a new entry at the top for every update (in all three languages). */
 const pl: Release[] = [
   {
+    version: "1.7.0",
+    date: "2026-12-10",
+    title: "Nowy magazyn plików",
+    items: [
+      { type: "improved", text: "Pliki (avatar, baner, tło, muzyka, logo ekipy) trafiają do nowego, szybszego magazynu. Wgrywanie trwa sekundy i nie wisi." },
+      { type: "improved", text: "Wcześniej wgrane pliki działają bez zmian." },
+      { type: "improved", text: "Odznaka „Kupione FedLine Premium” nazywa się teraz po prostu „Premium”." },
+      { type: "fixed", text: "Usunięte i podmienione pliki znikają też z magazynu." },
+    ],
+  },
+  {
     version: "1.6.0",
     date: "2026-12-09",
     title: "Ekran „O mnie” i przewijanie ekranami",
@@ -103,6 +114,17 @@ const pl: Release[] = [
 
 const en: Release[] = [
   {
+    version: "1.7.0",
+    date: "2026-12-10",
+    title: "New file storage",
+    items: [
+      { type: "improved", text: "Files (avatar, banner, background, music, crew logo) now go to a new, faster storage. Uploads take seconds and no longer hang." },
+      { type: "improved", text: "Files you uploaded earlier keep working." },
+      { type: "improved", text: "The “Bought FedLine Premium” badge is now simply “Premium”." },
+      { type: "fixed", text: "Removed and replaced files are deleted from storage too." },
+    ],
+  },
+  {
     version: "1.6.0",
     date: "2026-12-09",
     title: "“About me” screen and screen-by-screen scrolling",
@@ -191,6 +213,17 @@ const en: Release[] = [
 ];
 
 const uk: Release[] = [
+  {
+    version: "1.7.0",
+    date: "2026-12-10",
+    title: "Нове сховище файлів",
+    items: [
+      { type: "improved", text: "Файли (аватар, банер, фон, музика, логотип команди) тепер потрапляють до нового, швидшого сховища. Завантаження триває секунди й не зависає." },
+      { type: "improved", text: "Раніше завантажені файли працюють як і раніше." },
+      { type: "improved", text: "Значок «Придбано FedLine Premium» тепер називається просто «Premium»." },
+      { type: "fixed", text: "Видалені й замінені файли також зникають зі сховища." },
+    ],
+  },
   {
     version: "1.6.0",
     date: "2026-12-09",

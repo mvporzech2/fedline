@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { eq, sql } from "drizzle-orm";
 import { del, put } from "@vercel/blob";
+import { deleteAssets, putObject, s3Configured } from "@/lib/storage";
+import { FILES_URL } from "@/lib/settings";
 import { BLOB_TIMEOUT_MS, blobEnv, explainBlobError } from "@/lib/blob-diagnose";
 import { db, premiumCodes, profiles, users } from "@/db";
 import { logAdmin, requireAdmin } from "@/lib/admin";
@@ -35,6 +37,28 @@ export async function POST(req: Request) {
       // tries a tiny upload + delete with the server's credentials and reports what happened
       const env = blobEnv();
       const t0 = Date.now();
+      if (s3Configured()) {
+        // our bucket (Cloudflare R2): upload, read it back from the public address with a CORS check, delete
+        const origin = req.headers.get("origin") ?? new URL(req.url).origin;
+        const s3env = { ...env, provider: "s3", filesUrl: FILES_URL, endpointHost: (() => { try { return new URL(process.env.S3_ENDPOINT!).hostname; } catch { return "?"; } })() };
+        try {
+          const url = await putObject(`diag/check-${Date.now()}.txt`, Buffer.from("fedline upload check"), "text/plain");
+          const ms = Date.now() - t0;
+          let readable = false;
+          let cors: string | null = null;
+          try {
+            const r = await fetch(url, { cache: "no-store", headers: { Origin: origin }, signal: AbortSignal.timeout(10_000) });
+            readable = r.ok;
+            cors = r.headers.get("access-control-allow-origin");
+          } catch {}
+          await deleteAssets([url]);
+          return NextResponse.json({ ok: true, result: { ok: true, ms, readable, host: new URL(url).hostname, cors: cors === "*" || cors === origin, origin, env: s3env } });
+        } catch (e) {
+          const x = e as { name?: string; message?: string };
+          const code = /AccessDenied|InvalidAccessKeyId|SignatureDoesNotMatch|Unauthorized/i.test(`${x.name} ${x.message}`) ? "s3_auth" : /NoSuchBucket/i.test(`${x.name}`) ? "s3_bucket" : "s3_failed";
+          return NextResponse.json({ ok: true, result: { ok: false, ms: Date.now() - t0, code, message: `${x.name}: ${x.message}`, env: s3env } });
+        }
+      }
       try {
         const b = await put(`diag/check-${Date.now()}.txt`, "fedline upload check", { access: "public", addRandomSuffix: true, contentType: "text/plain", abortSignal: AbortSignal.timeout(BLOB_TIMEOUT_MS) });
         const ms = Date.now() - t0;
@@ -79,7 +103,7 @@ export async function POST(req: Request) {
       const s = resolveSettings(p.settings);
       await d.delete(profiles).where(eq(profiles.id, p.id));
       const files = [s.avatarUrl, s.backgroundUrl, s.bannerUrl, s.cursorUrl, ...s.tracks.flatMap((t) => [t.url, t.coverUrl])].filter(isAllowedAssetUrl);
-      if (files.length && process.env.BLOB_READ_WRITE_TOKEN) await del(files).catch(() => {});
+      await deleteAssets(files);
       await logAdmin(admin.id, "deletePage", p.slug, { userId: p.userId, reason: String(b.reason ?? "").slice(0, 300) });
       return NextResponse.json({ ok: true });
     }

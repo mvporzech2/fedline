@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, asc, eq, sql } from "drizzle-orm";
-import { del } from "@vercel/blob";
+import { deleteAssets } from "./storage";
 import { db, ensureSchema, crews, crewMembers, crewInvites, users, profiles, type Crew } from "@/db";
 import { discordAvatarUrl } from "./discord";
 import { isAllowedAssetUrl, parseInviteCode } from "./settings";
@@ -54,13 +54,7 @@ function newInviteCode() {
 }
 
 async function deleteBlobs(urls: (string | null | undefined)[]) {
-  const list = urls.filter(isAllowedAssetUrl);
-  if (!list.length || !process.env.BLOB_READ_WRITE_TOKEN) return;
-  try {
-    await del(list);
-  } catch (e) {
-    console.warn("[crew] blob cleanup failed", e);
-  }
+  await deleteAssets(urls.filter(isAllowedAssetUrl));
 }
 
 function toBadge(c: Crew): CrewBadge {

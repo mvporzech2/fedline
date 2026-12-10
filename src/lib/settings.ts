@@ -323,11 +323,17 @@ const pick = <T extends string>(v: unknown, list: readonly T[], fallback: T): T 
 const color = (v: unknown, fallback: string) => (typeof v === "string" && HEX.test(v) ? v.toLowerCase() : fallback);
 
 /** Only files uploaded to this project's Vercel Blob store may be used as assets. */
+/** Public address of our file bucket (Cloudflare R2 etc.), without a trailing slash. Set at build time. */
+export const FILES_URL = (process.env.NEXT_PUBLIC_FILES_URL ?? "").trim().replace(/\/+$/, "");
+
 export function isAllowedAssetUrl(v: unknown): v is string {
-  if (typeof v !== "string") return false;
+  if (typeof v !== "string" || v.length > 600) return false;
   try {
     const u = new URL(v);
-    return u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com");
+    // plain http only when the bucket itself is local (development)
+    if (u.protocol !== "https:" && !(u.protocol === "http:" && FILES_URL.startsWith("http://"))) return false;
+    if (u.hostname.endsWith(".public.blob.vercel-storage.com")) return true; // files uploaded before the move to R2
+    return !!FILES_URL && v.startsWith(`${FILES_URL}/`) && !u.pathname.includes("..");
   } catch {
     return false;
   }
