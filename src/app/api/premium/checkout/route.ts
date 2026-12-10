@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/data";
 import { appUrl } from "@/lib/discord";
 import { getLocale } from "@/lib/i18n/server";
 import { PREMIUM_AMOUNT, PREMIUM_CURRENCY, stripe } from "@/lib/stripe";
+import { PREMIUM_SALES_OPEN } from "@/lib/premium-sales";
 
 const NAMES = {
   pl: { name: "FedLine Premium", desc: "Ramki avatara, efekty kursora, animacje wejścia i widżety. Jednorazowo, na zawsze." },
@@ -12,6 +13,7 @@ const NAMES = {
 
 /** Starts a Stripe Checkout for Premium and returns its URL. */
 export async function POST(req: Request) {
+  if (!PREMIUM_SALES_OPEN) return NextResponse.json({ ok: false, reason: "paused" }, { status: 503 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ ok: false, reason: "auth" }, { status: 401 });
   if (user.premiumSince) return NextResponse.json({ ok: false, reason: "already" }, { status: 409 });

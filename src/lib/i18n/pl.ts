@@ -273,6 +273,11 @@ const pl: Dict = {
       chip: "Premium",
       tryNote: "Wypróbuj w podglądzie. Na Twojej stronie pojawi się po zakupie Premium.",
       unlock: "Odblokuj za 19,99 zł",
+      tryNotePaused: "Wypróbuj w podglądzie. Na Twojej stronie pojawi się, gdy aktywujesz Premium kodem.",
+      see: "Zobacz Premium",
+      pausedSub: "Najbardziej efektowne dodatki do Twojej strony: ramki avatara, efekty kursora, animacje wejścia i widżety.",
+      pausedTitle: "Sprzedaż Premium jest chwilowo wstrzymana",
+      pausedBody: "Premium możesz teraz dostać tylko za kod, np. z giveawayu albo od ekipy FedLine. Wpisz go w polu „Masz kod?”.",
       consent: "Zgadzam się na natychmiastowe udostępnienie Premium i przyjmuję do wiadomości, że tracę prawo do odstąpienia od umowy. Akceptuję",
       consentLink: "regulamin",
       redeem: {

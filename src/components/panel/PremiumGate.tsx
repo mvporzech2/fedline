@@ -15,6 +15,8 @@ export function PremiumChip() {
 }
 
 /** Groups premium-only controls. Without Premium they still work in the live preview. */
+import { PREMIUM_SALES_OPEN } from "@/lib/premium-sales";
+
 export default function PremiumGate({ premium, title, onUpgrade, children }: { premium: boolean; title: string; onUpgrade: () => void; children: ReactNode }) {
   const { t } = useI18n();
   return (
@@ -25,9 +27,9 @@ export default function PremiumGate({ premium, title, onUpgrade, children }: { p
       </div>
       {!premium && (
         <div className="prem-gate-note">
-          <p>{t.panel.premium.tryNote}</p>
+          <p>{PREMIUM_SALES_OPEN ? t.panel.premium.tryNote : t.panel.premium.tryNotePaused}</p>
           <button type="button" className="btn btn-sm prem-btn" onClick={onUpgrade}>
-            {t.panel.premium.unlock}
+            {PREMIUM_SALES_OPEN ? t.panel.premium.unlock : t.panel.premium.see}
           </button>
         </div>
       )}

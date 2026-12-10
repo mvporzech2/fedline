@@ -271,6 +271,11 @@ const en = {
       chip: "Premium",
       tryNote: "Try it in the preview. It shows on your public page after you buy Premium.",
       unlock: "Unlock for 19,99 zł",
+      tryNotePaused: "Try it in the preview. It shows on your public page once you activate Premium with a code.",
+      see: "See Premium",
+      pausedSub: "The flashiest extras for your page: avatar frames, cursor effects, entry animations and widgets.",
+      pausedTitle: "Premium sales are paused for now",
+      pausedBody: "For now you can only get Premium with a code, e.g. from a giveaway or the FedLine team. Enter it under “Have a code?”.",
       consent: "I agree to get Premium immediately and acknowledge that I lose the right to withdraw from the contract. I accept the",
       consentLink: "terms",
       redeem: {

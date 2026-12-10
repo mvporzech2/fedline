@@ -11,6 +11,7 @@ import CursorFX from "@/components/bio/CursorFX";
 import Widgets from "@/components/bio/Widgets";
 import { ENTRY } from "@/components/bio/BioView";
 import { CROWN } from "./PremiumGate";
+import { PREMIUM_SALES_OPEN } from "@/lib/premium-sales";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const FEATURES = ["frames", "cursor", "entry", "widgets"] as const;
@@ -72,6 +73,15 @@ export default function PremiumTab({ user, avatar, accent, name, onCustomize }: 
               <button type="button" className="btn prem-btn" onClick={onCustomize}>
                 {p.open}
               </button>
+            </>
+          ) : !PREMIUM_SALES_OPEN ? (
+            <>
+              <h2>{p.title}</h2>
+              <p>{p.pausedSub}</p>
+              <div className="prem-paused" role="status">
+                <strong>{p.pausedTitle}</strong>
+                <span>{p.pausedBody}</span>
+              </div>
             </>
           ) : (
             <>
