@@ -37,7 +37,6 @@ export default function NowPlaying({
     const el = barsRef.current;
     if (!el) return;
     const bars = Array.from(el.children) as HTMLElement[];
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const level = new Float32Array(BARS).fill(0.15);
     let raf = 0;
     const draw = (now: number) => {
@@ -59,7 +58,7 @@ export default function NowPlaying({
         level[i] += (Math.max(0.1, target) - level[i]) * (target > level[i] ? 0.5 : 0.18);
         bars[i].style.transform = `scaleY(${level[i].toFixed(3)})`;
       }
-      if (!still) raf = requestAnimationFrame(draw);
+      raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);

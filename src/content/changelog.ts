@@ -6,6 +6,19 @@ export type Release = { version: string; date: string; title: string; items: { t
 /** Newest first. Add a new entry at the top for every update (in all three languages). */
 const pl: Release[] = [
   {
+    version: "1.8.2",
+    date: "2026-12-12",
+    title: "Poprawki na laptopach i telefonach",
+    items: [
+      { type: "fixed", text: "Ślad kursora, pulsowanie karty w rytm muzyki, ramki avatara i efekty tła działają też na komputerach z wyłączonymi animacjami w systemie (częste na laptopach z Windowsem). Są wtedy tylko łagodniejsze." },
+      { type: "fixed", text: "Muzyka i jej analiza wznawiają się przy pierwszym kliknięciu, jeśli przeglądarka zatrzymała je przy wejściu na stronę." },
+      { type: "fixed", text: "Gdy karta profilu jest wyższa niż ekran, podpowiedź o kolejnym ekranie stoi pod kartą, a nie na niej." },
+      { type: "fixed", text: "Na telefonie napis „zrobione w FedLine” pokazuje się tylko na ostatnim ekranie, więc nie zasłania treści." },
+      { type: "improved", text: "Panel na telefonie: wszystkie zakładki w jednym przewijanym pasku, nic już nie wychodzi poza ekran w Dostosuj i Premium, a ukrywanie utworów działa też na telefonie." },
+      { type: "improved", text: "Na mniejszych laptopach podgląd w panelu jest niższy, więc ustawienia są bliżej." },
+    ],
+  },
+  {
     version: "1.8.1",
     date: "2026-12-10",
     title: "Playlista gra sama",
@@ -144,6 +157,19 @@ const pl: Release[] = [
 
 const en: Release[] = [
   {
+    version: "1.8.2",
+    date: "2026-12-12",
+    title: "Laptop and phone fixes",
+    items: [
+      { type: "fixed", text: "Cursor trail, the card pulsing to the music, avatar frames and background effects now also work on computers with animations turned off in the system (common on Windows laptops). They are just softer there." },
+      { type: "fixed", text: "Music and its analysis resume on the first click if the browser paused them when the page opened." },
+      { type: "fixed", text: "When the profile card is taller than the screen, the next-screen hint sits under the card instead of on it." },
+      { type: "fixed", text: "On phones the “made with FedLine” badge shows only on the last screen, so it no longer covers content." },
+      { type: "improved", text: "Panel on phones: all tabs in one scrollable bar, nothing spills off the screen in Customize and Premium, and hiding songs works on phones too." },
+      { type: "improved", text: "On smaller laptops the panel preview is shorter, so the settings are closer." },
+    ],
+  },
+  {
     version: "1.8.1",
     date: "2026-12-10",
     title: "The playlist plays on its own",
@@ -273,6 +299,19 @@ const en: Release[] = [
 ];
 
 const uk: Release[] = [
+  {
+    version: "1.8.2",
+    date: "2026-12-12",
+    title: "Виправлення для ноутбуків і телефонів",
+    items: [
+      { type: "fixed", text: "Слід курсора, пульсація картки в ритм музики, рамки аватара й ефекти тла тепер працюють і на комп’ютерах із вимкненими анімаціями в системі (часто на ноутбуках з Windows). Там вони просто м’якші." },
+      { type: "fixed", text: "Музика та її аналіз відновлюються після першого кліку, якщо браузер призупинив їх під час відкриття сторінки." },
+      { type: "fixed", text: "Коли картка профілю вища за екран, підказка про наступний екран стоїть під карткою, а не на ній." },
+      { type: "fixed", text: "На телефоні напис «зроблено у FedLine» показується лише на останньому екрані й більше не закриває вміст." },
+      { type: "improved", text: "Панель на телефоні: усі вкладки в одній смузі з прокручуванням, у Налаштувати й Premium нічого не виходить за екран, а приховування треків працює й на телефоні." },
+      { type: "improved", text: "На менших ноутбуках попередній перегляд у панелі нижчий, тож налаштування ближче." },
+    ],
+  },
   {
     version: "1.8.1",
     date: "2026-12-10",

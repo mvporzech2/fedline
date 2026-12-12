@@ -263,11 +263,6 @@
     background-position: 300% 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .bw-border-gradient .bw::before {
-    animation: none;
-  }
-}
 .bw small {
   display: block;
   font-size: 11px;
@@ -1034,7 +1029,7 @@
   .prem-grid {
     grid-template-columns: 1fr;
   }
-  .pl-actions button:not(.pl-del) {
+  .pl-actions button:not(.pl-del, .pl-eye) {
     display: none;
   }
 }

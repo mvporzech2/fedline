@@ -326,10 +326,11 @@ button {
   box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.8);
 }
 
+/* profile pages are left out: their effects were chosen by the owner and soften themselves instead */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :where(:not(.bio-root, .bio-root *)),
+  :where(:not(.bio-root, .bio-root *))::before,
+  :where(:not(.bio-root, .bio-root *))::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

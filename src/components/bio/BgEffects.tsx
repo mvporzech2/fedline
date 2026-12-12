@@ -14,7 +14,8 @@ export default function BgEffects({ effect, accent, energy }: { effect: BgEffect
     if (!canvas || effect === "none") return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // with "reduce motion" in the system the background keeps moving, just at half speed
+    const speed = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.5 : 1;
     let w = 0, h = 0, dpr = 1, raf = 0, last = performance.now();
     let ps: P[] = [];
     let cols: number[] = [];
@@ -53,7 +54,7 @@ export default function BgEffects({ effect, accent, energy }: { effect: BgEffect
 
     function frame(now: number) {
       const e = energy?.current ?? 0;
-      const dt = Math.min(3, (now - last) / 16.67) * (1 + e * 1.8);
+      const dt = Math.min(3, (now - last) / 16.67) * (1 + e * 1.8) * speed;
       last = now;
       ctx!.globalCompositeOperation = "source-over";
       if (effect === "matrix") {
@@ -133,7 +134,7 @@ export default function BgEffects({ effect, accent, energy }: { effect: BgEffect
         }
         ctx!.globalAlpha = 1; ctx!.shadowBlur = 0;
       }
-      if (!reduce) raf = requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame);
     }
 
     resize();
@@ -141,10 +142,10 @@ export default function BgEffects({ effect, accent, energy }: { effect: BgEffect
     ro.observe(canvas);
     const onVis = () => {
       cancelAnimationFrame(raf);
-      if (!document.hidden && !reduce) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); }
     };
     document.addEventListener("visibilitychange", onVis);
-    if (reduce) { for (let i = 0; i < 4; i++) frame(performance.now()); } else raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener("visibilitychange", onVis); };
   }, [effect, accent]);
 

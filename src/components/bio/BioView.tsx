@@ -204,6 +204,20 @@ export default function BioView({
   const pager = usePager({ count: pages.length, enabled: entered && mode !== "demo", stageRef: rootRef, keyboard: mode === "page" });
   const pageOf = (k: string) => pages.findIndex((p) => p.key === k);
   const miniPlayer = s.nowPlaying && tracks.length > 0 && mode !== "demo";
+
+  // a card taller than the window: the "next screen" hint goes under it instead of over it
+  const mainRef = useRef<HTMLElement>(null);
+  const [mainTall, setMainTall] = useState(false);
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const check = () => setMainTall(el.scrollHeight > el.clientHeight + 8);
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    for (const c of Array.from(el.children)) ro.observe(c);
+    check();
+    return () => ro.disconnect();
+  }, [entered, pages.length]);
   const startIndex = startPage ? pageOf(startPage) : -1;
   useEffect(() => {
     if (startIndex >= 0) pager.go(startIndex);
@@ -307,7 +321,7 @@ export default function BioView({
   return (
     <div
       ref={rootRef}
-      className={`bio-root mode-${mode} ${entered ? "is-in" : ""} ${reactive ? "reactive" : ""} ${miniPlayer ? "has-np" : ""}`}
+      className={`bio-root mode-${mode} ${entered ? "is-in" : ""} ${reactive ? "reactive" : ""} ${miniPlayer ? "has-np" : ""} ${pager.index === pages.length - 1 ? "on-last" : ""}`}
       style={style}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
@@ -330,7 +344,7 @@ export default function BioView({
 
       <div className="bio-stage" ref={stageRef}>
         <motion.div className="bio-pages" animate={{ y: `${-pager.index * 100}%` }} transition={{ duration: PAGE_MS / 1000, ease: [0.76, 0, 0.24, 1] }}>
-          <section className="bio-sec bio-sec-main" aria-hidden={pager.index !== 0 || undefined}>
+          <section ref={mainRef} className="bio-sec bio-sec-main" aria-hidden={pager.index !== 0 || undefined}>
             {s.linksPosition !== "card" && mode !== "demo" && (
               <LinkIcons links={s.links} position={s.linksPosition} color={s.linksColor} opacity={s.linksOpacity} mode={mode} show={entered} className="is-inline" />
             )}
@@ -346,7 +360,7 @@ export default function BioView({
                 </motion.div>
               </motion.div>
             </motion.div>
-            {pages.length > 1 && <ScrollHint show={entered && pager.index === 0} onClick={() => pager.go(1)} label={pages[1].label} />}
+            {pages.length > 1 && <ScrollHint show={entered && pager.index === 0} onClick={() => pager.go(1)} label={pages[1].label} inline={mainTall} />}
           </section>
 
           {aboutSection && (

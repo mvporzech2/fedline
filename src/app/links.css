@@ -222,6 +222,14 @@
   opacity: 0.7;
   transition: opacity 0.3s;
 }
+/* under a tall card, as part of the screen instead of floating over it */
+.bio-scroll-hint.is-flow {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  translate: none;
+  margin: 20px auto 8px;
+}
 .bio-scroll-hint:hover {
   opacity: 1;
 }
@@ -245,6 +253,15 @@
   top: auto;
   bottom: 14px;
   z-index: 4;
+}
+/* on phones the badge would sit on the content: show it only on the last screen */
+@container (max-width: 640px) {
+  .bio-made {
+    display: none;
+  }
+  .bio-root.on-last .bio-made {
+    display: inline-flex;
+  }
 }
 
 /* ---------- tooltips ---------- */
@@ -557,11 +574,6 @@ button.bio-np:hover {
   }
   .bio-root.has-np .bio-sec {
     padding-top: 66px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .np-cover {
-    animation: none;
   }
 }
 
@@ -963,11 +975,6 @@ button.bio-np:hover {
     width: 100%;
     height: 52px;
     translate: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mu-disc {
-    animation: none;
   }
 }
 

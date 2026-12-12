@@ -77,10 +77,25 @@ export function useAudioEngine({
       analyser.connect(ctx.destination);
       ctxRef.current = { ctx, analyser };
       freq.current = new Uint8Array(analyser.frequencyBinCount);
+      if (ctx.state !== "running") ctx.resume().catch(() => {});
     } catch {
       setCorsFailed(true);
     }
   }, [useAnalyser]);
+
+  // browsers start the audio graph paused until the visitor interacts: wake it on the first click / key
+  useEffect(() => {
+    const wake = () => {
+      const c = ctxRef.current?.ctx;
+      if (c && c.state !== "running") c.resume().catch(() => {});
+    };
+    window.addEventListener("pointerdown", wake);
+    window.addEventListener("keydown", wake);
+    return () => {
+      window.removeEventListener("pointerdown", wake);
+      window.removeEventListener("keydown", wake);
+    };
+  }, []);
 
   const play = useCallback(() => {
     const a = audioRef.current;
@@ -149,7 +164,8 @@ export function useAudioEngine({
       rootRef.current?.style.setProperty("--beat", "0");
       return;
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // the owner switched this on: with "reduce motion" in the system the beat is only softer, not gone
+    const soft = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.55 : 1;
     let raf = 0;
     const t0 = performance.now();
     const loop = (now: number) => {
@@ -171,7 +187,7 @@ export function useAudioEngine({
         }
       }
       energy.current += (e - energy.current) * 0.35;
-      if (reactive) rootRef.current?.style.setProperty("--beat", energy.current.toFixed(3));
+      if (reactive) rootRef.current?.style.setProperty("--beat", (energy.current * soft).toFixed(3));
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -192,7 +208,11 @@ export function useAudioEngine({
         preload: "auto" as const,
         loop: tracks.length === 1,
         crossOrigin: useAnalyser ? ("anonymous" as const) : undefined,
-        onPlay: () => setPlaying(true),
+        onPlay: () => {
+          setPlaying(true);
+          const c = ctxRef.current?.ctx;
+          if (c && c.state !== "running") c.resume().catch(() => {});
+        },
         onPause: () => setPlaying(false),
         // the browser reports "pause" right before "ended"; mark it as still playing so the next song starts
         onEnded: () => {

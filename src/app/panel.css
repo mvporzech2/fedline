@@ -1389,6 +1389,11 @@
 }
 .cz-preview-head strong {
   font-size: 14px;
+  white-space: nowrap;
+}
+.cz-preview-head {
+  flex-wrap: wrap;
+  row-gap: 2px;
 }
 .cz-preview-head small {
   font-size: 12px;
@@ -1406,7 +1411,7 @@
 /* panel responsive */
 @media (max-width: 1180px) {
   .cz {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .cz-preview {
     position: relative;
@@ -1414,7 +1419,7 @@
     order: -1;
   }
   .cz-frame {
-    height: 520px;
+    height: clamp(360px, 58vh, 520px);
   }
   .ov-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1498,7 +1503,11 @@
   .ov-grid,
   .cz-assets,
   .color-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cz-col,
+  .uploader {
+    min-width: 0;
   }
   .layouts {
     grid-template-columns: repeat(2, 1fr);
@@ -1529,6 +1538,51 @@
     background: var(--bone);
     border-color: var(--bone);
     color: #000;
+  }
+}
+
+/* phones: logo + account on the first row, all tabs on a scrollable second row */
+@media (max-width: 860px) {
+  .p-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "top user" "nav nav";
+    row-gap: 8px;
+    padding: 10px 14px 8px;
+  }
+  .p-side-top {
+    grid-area: top;
+  }
+  .p-side-bottom {
+    grid-area: user;
+    justify-self: end;
+  }
+  .p-nav {
+    grid-area: nav;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, #000 88%, transparent);
+    mask: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .p-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .p-nav-item {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+  }
+  .cz-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, #000 86%, transparent);
+    mask: linear-gradient(90deg, #000 86%, transparent);
+  }
+  .cz-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .cz-tabs button {
+    flex: none;
   }
 }
 

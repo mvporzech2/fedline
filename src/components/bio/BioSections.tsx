@@ -274,11 +274,11 @@ export function CrewSection({ crew, active, mode }: { crew: CrewCard; active: bo
 }
 
 /** Bouncing hint at the bottom of the first screen. */
-export function ScrollHint({ label, onClick, show }: { label: string; onClick: () => void; show: boolean }) {
+export function ScrollHint({ label, onClick, show, inline }: { label: string; onClick: () => void; show: boolean; inline?: boolean }) {
   return (
     <motion.button
       type="button"
-      className="bio-scroll-hint"
+      className={`bio-scroll-hint ${inline ? "is-flow" : ""}`}
       onClick={onClick}
       initial={{ opacity: 0, y: 10 }}
       animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}

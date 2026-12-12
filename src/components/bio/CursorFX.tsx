@@ -12,7 +12,7 @@ export default function CursorFX({ trail, click, accent, rootRef }: { trail: Cur
     const root = rootRef.current;
     const ctx = c?.getContext("2d");
     if (!c || !root || !ctx) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // follows the visitor's own pointer, so it stays on even when the system asks for less motion
     let w = 0, h = 0, raf = 0;
     const pts: { x: number; y: number; t: number }[] = [];
     const parts: P[] = [];
